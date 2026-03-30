@@ -1,0 +1,11 @@
+
+
+
+
+
+- candle length 5 dollars
+- i need about 10 chunks on each candle
+- break 5/10 to get each chunks
+- based on candle length identify total chunks
+- sort bi, ask volumes based on those chunks
+- we will disallow x, y scalling 

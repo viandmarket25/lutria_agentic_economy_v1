@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "programId": "6XWcisdPQuzuKX3kXoCTZaYdstQuYGQPSkjveJBWcCm3",
+    "vaultId": "v88296266",
+    "network": "devnet",
+    "generated": "2025-09-05T16:10:37.198Z"
+  },
+  "addresses": {
+    "vault": "Fj8dLeipCeo78DaXjT1dESo2KTmL83Y5xHawU2q6YgAM",
+    "vaultUsdc": "EPcstXbKKa2vydzeQvoaBY32Y9At6ypnZ2xAt2M1EeSE",
+    "usdcMint": "6TzXtqP9BamSF6zCwUkbm2QMz9mdVowx948xnLbmVpSS"
+  }
+}

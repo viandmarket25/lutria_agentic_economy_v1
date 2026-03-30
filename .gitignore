@@ -1,0 +1,35 @@
+# Ignore compiled files
+node_modules/
+backend/node_modules/
+
+
+build/
+
+# Ignore environment files
+.env
+.env.*
+dev.env
+# Ignore logs
+logs/
+target
+sdk/node_modules/
+
+
+
+app/node_modules/
+app/live.server
+
+
+
+backend/src/loaders/ohlcv_data
+
+agentic/node_modules
+agentic/.env
+agentic/.env.dev
+
+
+
+*/target/
+*/node_modules/
+
+

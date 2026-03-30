@@ -1,0 +1,6 @@
+
+
+cd lib
+npm install
+
+node-gyp clean configure build

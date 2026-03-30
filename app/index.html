@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="">
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.ico">
+  <!----  <link rel="icon" href="/ico.ico"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Lutria.xyz | DEFI-AI Workers </title>
+  <script type="module">
+    // Global polyfills - must be loaded before any modules
+    if (typeof global === 'undefined') {
+      window.global = globalThis;
+    }
+
+
+    // Import polyfills
+    import { Buffer } from 'buffer';
+    import process from 'process';
+    // console.log(Buffer, process)
+    window.Buffer = Buffer;
+    //window.global.Buffer = Buffer;
+    window.process = process;
+    //window.global.process = process;
+    import b4a from 'b4a'
+    window.b4a = b4a;
+
+    // bg-layout
+
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Font -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Kode+Mono:wght@400..700&display=swap"
+    rel="stylesheet">
+
+  <!-- Theme Check and Update -->
+  <script>
+    (function () {
+      const html = document.querySelector('html');
+      const isLightOrAuto = localStorage.getItem('hs_theme') === 'light' || (localStorage.getItem('hs_theme') === 'auto' && !window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const isDarkOrAuto = localStorage.getItem('hs_theme') === 'dark' || (localStorage.getItem('hs_theme') === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isLightOrAuto && html.classList.contains('dark')) html.classList.remove('dark');
+      else if (isDarkOrAuto && html.classList.contains('light')) html.classList.remove('light');
+      else if (isDarkOrAuto && !html.classList.contains('dark')) html.classList.add('dark');
+      else if (isLightOrAuto && !html.classList.contains('light')) html.classList.add('light');
+    })();
+  </script>
+
+  <!-- CSS Preline -->
+  <link rel="stylesheet" href="https://preline.co/assets/css/main.css?v=4.0.0">
+  <script src="https://cdn.jsdelivr.net/npm/preline/dist/index.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+</head>
+
+<body class=" min-h-screen  bg-layout  ">
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/clipboard/dist/clipboard.min.js"></script>
+  <script src="https://preline.co/assets/js/hs-copy-clipboard-helper.js"></script>
+  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-B73TDMXKF5"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+    gtag('config', 'G-B73TDMXKF5');
+  </script> -->
+
+</body>
+
+</html>

@@ -1,0 +1,84 @@
+
+
+
+
+
+cd metatrader/metatrader.terminal/src
+WINEPREFIX=~/.mt5 wine64 python terminal.py
+
+
+
+
+rm /opt/homebrew/var/postgresql@14/postmaster.pid
+brew services restart postgresql@14
+
+
+
+brew services stop postgresql@14
+
+brew services start postgresql@14
+
+
+npx sequelize-cli --config config/config.json db:drop 
+
+
+npm i pg pg-hstore sequelize
+npm i sequelize-cli --save-dev
+
+
+module.exports = {
+    up: async (queryInterface, Sequelize) => {
+        await queryInterface.createTable('users', {
+            // ...existing user model fields...
+        });
+
+        // Add indexes
+        await queryInterface.addIndex('users', ['telegram_id']);
+        await queryInterface.addIndex('users', ['subscription_type']);
+        await queryInterface.addIndex('users', ['is_active']);
+    },
+
+    down: async (queryInterface, Sequelize) => {
+        await queryInterface.dropTable('users');
+    }
+};
+
+
+psql -U postgres -d sol-memes
+psql postgres 
+
+CREATE ROLE postgres WITH LOGIN SUPERUSER PASSWORD 'aaa123';
+
+npx sequelize-cli migration:generate --name create-broadcasts  
+
+npx sequelize-cli migration:generate --name migration-name
+npx sequelize-cli migration:generate --name create-users      
+npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate:undo
+npx sequelize-cli db:migrate:undo:all
+
+npx sequelize-cli db:migrate --migrations-path migrations
+npx sequelize-cli db:migrate --name 20250224083100-tokens.js
+npx sequelize-cli migration:generate --name tokens
+
+
+
+steps...
+
+tokens
+wallets
+purchased_tokens
+
+npx sequelize-cli db:seed --seed seeds.users.js
+npx sequelize-cli db:seed --seed seeds.broadcasts.js
+
+npx sequelize-cli db:seed --help --seed seeds.users seeds.tokens seeds.wallets seeds.purchased_tokens seeds.trades seeds.subscriptions seeds.broadcasts
+
+
+
+
+
+npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate:undo:all
+npx sequelize-cli db:seed --seed seed.js
+npx sequelize-cli db:seed:undo --seed seed.js

@@ -1,0 +1,98 @@
+/* .font-glitchy {
+  font-family: 'Glitchy';
+}
+
+@font-face {
+  font-family: 'Glitchy';
+  src: url('./src/assets/fonts/glitch.ttf') format('truetype');
+} */
+
+@font-face {
+  font-family: 'Gilroy-ExtraBold';
+  src: url('./src/assets/fonts/gilroy/Gilroy-ExtraBold.otf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Gilroy-Light';
+  src: url('./src/assets/fonts/gilroy/Gilroy-Light.otf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nunito-Bold';
+  src: url('./src/assets/fonts/Nunito/static/Nunito-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nunito-SemiBold';
+  src: url('./src/assets/fonts/Nunito/static/Nunito-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nunito-Medium';
+  src: url('./src/assets/fonts/Nunito/static/Nunito-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nunito-Regular';
+  src: url('./src/assets/fonts/Nunito/static/Nunito-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Rubik-Bold';
+  src: url('./src/assets/fonts/Rubik/static/Rubik-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Rubik-SemiBold';
+  src: url('./src/assets/fonts/Rubik/static/Rubik-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Rubik-Medium';
+  src: url('./src/assets/fonts/Rubik/static/Rubik-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Rubik-Regular';
+  src: url('./src/assets/fonts/Rubik/static/Rubik-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OpenSans-Bold';
+  src: url('./src/assets/fonts/opensans/OpenSans-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OpenSans-SemiBold';
+  src: url('./src/assets/fonts/opensans/OpenSans-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OpenSans-Medium';
+  src: url('./src/assets/fonts/opensans/OpenSans-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'OpenSans-Regular';
+  src: url('./src/assets/fonts/opensans/OpenSans-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter-Bold';
+  src: url('./src/assets/fonts/inter/Inter-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter-SemiBold';
+  src: url('./src/assets/fonts/inter/Inter-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter-Medium';
+  src: url('./src/assets/fonts/inter/Inter-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Inter-Regular';
+  src: url('./src/assets/fonts/inter/Inter-Regular.ttf') format('truetype');
+}

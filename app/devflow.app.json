@@ -1,0 +1,21 @@
+{
+    "name": "Lutria",
+    "tools": {
+        "postgres": false,
+        "redis": false,
+        "ssl": true,
+        "haproxy": true
+    },
+    "domains": [
+        "lutria.xyz"
+    ],
+    "apps": [
+        {
+            "name": "lutria-home",
+            "subdomain": "/",
+            "type": "frontend",
+            "port": 3000,
+            "path": "."
+        }
+    ]
+}

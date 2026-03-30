@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agent Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    /* Custom theme colors */
+    .bg-layout { background-color: #0a0a0a; }
+    .bg-columns { background-color: #1a1a1a; }
+    .border-layer-line { border-color: #2a2a2a; }
+    .text-foreground { color: #ffffff; }
+    .text-muted-foreground { color: #888888; }
+    .bg-primary { background-color: #3b82f6; }
+    .text-primary-foreground { color: #ffffff; }
+    .bg-primary-hover:hover { background-color: #2563eb; }
+    .text-theme-secondary { color: #10b981; }
+    .bg-theme-secondary { background-color: #10b981; }
+    .bg-theme-tertiary { background-color: #1e293b; }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="module">
+    const { createApp, ref, nextTick, onMounted } = Vue
+
+    // AIText Component
+    const AIText = {
+      props: ['content', 'streaming'],
+      template: `
+        <div class="text-sm text-foreground whitespace-pre-wrap">
+          {{ content }}<span v-if="streaming" class="animate-pulse">▊</span>
+        </div>
+      `
+    }
+
+    // AIToolResult Component
+    const AIToolResult = {
+      props: ['result'],
+      setup(props) {
+        const formattedResult = typeof props.result === 'object' 
+          ? JSON.stringify(props.result, null, 2)
+          : String(props.result)
+        return { formattedResult }
+      },
+      template: `
+        <div class="bg-layout border border-layer-line rounded px-2 py-1.5 mt-2">
+          <div class="text-[10px] font-semibold text-muted-foreground mb-1">Result</div>
+          <pre class="text-xs text-foreground font-mono whitespace-pre-wrap">{{ formattedResult }}</pre>
+        </div>
+      `
+    }
+
+    // AIToolCall Component
+    const AIToolCall = {
+      components: { AIToolResult },
+      props: ['toolCall'],
+      template: `
+        <div class="border border-layer-line rounded-lg p-3 bg-columns">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <svg class="w-3.5 h-3.5 text-theme-secondary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="text-xs font-semibold text-foreground">{{ toolCall.name }}</span>
+              </div>
+              <div v-if="toolCall.args" class="text-xs text-muted-foreground font-mono bg-layout rounded px-2 py-1 mt-1">
+                {{ JSON.stringify(toolCall.args, null, 2) }}
+              </div>
+            </div>
+            <div class="shrink-0">
+              <div v-if="toolCall.status === 'running'" class="w-4 h-4 border-2 border-theme-secondary border-t-transparent rounded-full animate-spin" />
+              <svg v-else-if="toolCall.status === 'success'" class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          </div>
+          <AIToolResult v-if="toolCall.result" :result="toolCall.result" />
+        </div>
+      `
+    }
+
+    // AIReasoning Component
+    const AIReasoning = {
+      props: ['content'],
+      setup() {
+        const isOpen = ref(false)
+        return { isOpen }
+      },
+      template: `
+        <div class="border border-layer-line rounded-lg overflow-hidden bg-theme-tertiary">
+          <button @click="isOpen = !isOpen" class="w-full px-3 py-2 flex items-center justify-between text-xs font-medium text-muted-foreground hover:bg-columns transition-colors">
+            <div class="flex items-center gap-2">
+              <svg :class="['w-3 h-3 transition-transform', isOpen ? 'rotate-90' : '']" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+              <span>Reasoning</span>
+            </div>
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </button>
+          <div v-show="isOpen" class="px-3 py-2 text-xs text-foreground bg-layout border-t border-layer-line">
+            <pre class="whitespace-pre-wrap font-mono">{{ content }}</pre>
+          </div>
+        </div>
+      `
+    }
+
+    // AIDecision Component
+    const AIDecision = {
+      props: ['decision'],
+      template: `
+        <div class="border-2 border-theme-secondary rounded-lg p-3 bg-theme-tertiary">
+          <div class="flex items-center gap-2 mb-2">
+            <svg class="w-4 h-4 text-theme-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="text-xs font-bold text-theme-secondary uppercase">Decision</span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted-foreground">Action</span>
+              <span :class="['text-xs font-bold px-2 py-0.5 rounded', decision.action === 'BUY' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400']">
+                {{ decision.action }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted-foreground">Asset</span>
+              <span class="text-xs font-semibold text-foreground">{{ decision.asset }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted-foreground">Amount</span>
+              <span class="text-xs font-semibold text-foreground">{{ decision.amount }}</span>
+            </div>
+          </div>
+        </div>
+      `
+    }
+
+    // AIStep Component
+    const AIStep = {
+      components: { AIReasoning, AIToolCall },
+      props: ['step'],
+      template: `
+        <div class="space-y-2">
+          <AIReasoning v-if="step.reasoning" :content="step.reasoning.content" />
+          <div v-if="step.toolCalls && step.toolCalls.length" class="space-y-2">
+            <AIToolCall v-for="(toolCall, index) in step.toolCalls" :key="index" :toolCall="toolCall" />
+          </div>
+        </div>
+      `
+    }
+
+    // AIMessage Component
+    const AIMessage = {
+      components: { AIText, AIDecision, AIStep },
+      props: ['message'],
+      template: `
+        <div :class="['rounded-2xl p-4 max-w-3xl', message.role === 'user' ? 'ml-auto bg-primary text-primary-foreground' : 'bg-columns border border-layer-line']">
+          <div v-if="message.role === 'user'" class="text-sm">{{ message.content }}</div>
+          <div v-else class="space-y-3">
+            <AIStep v-for="(step, index) in message.steps" :key="index" :step="step" />
+            <template v-for="(part, index) in message.parts" :key="index">
+              <AIText v-if="part.type === 'text'" :content="part.content" />
+              <AIDecision v-if="part.type === 'decision'" :decision="part" />
+            </template>
+          </div>
+        </div>
+      `
+    }
+
+    // Main App
+    const App = {
+      components: { AIMessage },
+      setup() {
+        const messages = ref([])
+        const inputMessage = ref('')
+        const isStreaming = ref(false)
+        const messagesContainer = ref(null)
+
+        const suggestions = [
+          'Check SOL price',
+          'Analyze market trends',
+          'Should I buy now?',
+          'Show me vault performance'
+        ]
+
+        onMounted(() => {
+          setupMockBackend()
+        })
+
+        const handleSend = async () => {
+          if (!inputMessage.value.trim() || isStreaming.value) return
+
+          const userContent = inputMessage.value.trim()
+          const userMessage = {
+            id: Date.now(),
+            role: 'user',
+            content: userContent,
+            parts: [{ type: 'text', content: userContent }]
+          }
+          messages.value.push(userMessage)
+          inputMessage.value = ''
+
+          const assistantMessage = {
+            id: Date.now() + 1,
+            role: 'assistant',
+            parts: [],
+            steps: []
+          }
+          messages.value.push(assistantMessage)
+          isStreaming.value = true
+
+          try {
+            const response = await fetch('/api/agent/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: userContent })
+            })
+
+            const reader = response.body.getReader()
+            const decoder = new TextDecoder()
+            let buffer = ''
+
+            while (true) {
+              const { done, value } = await reader.read()
+              if (done) break
+
+              buffer += decoder.decode(value, { stream: true })
+              const lines = buffer.split('\n')
+              buffer = lines.pop() || ''
+
+              for (const line of lines) {
+                if (line.trim()) {
+                  try {
+                    const event = JSON.parse(line)
+                    handleStreamEvent(event, assistantMessage)
+                    await nextTick()
+                    scrollToBottom()
+                  } catch (e) {
+                    console.error('Parse error:', e)
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            console.error('Stream error:', error)
+          } finally {
+            isStreaming.value = false
+          }
+        }
+
+        const sendSuggestion = (suggestion) => {
+          inputMessage.value = suggestion
+          handleSend()
+        }
+
+        const handleStreamEvent = (event, message) => {
+          switch (event.type) {
+            case 'token':
+              addOrUpdateTextPart(message, event.value)
+              break
+            case 'reasoning':
+              addReasoningPart(message, event.content)
+              break
+            case 'tool_call':
+              addToolCallPart(message, event)
+              break
+            case 'tool_result':
+              updateToolResult(message, event)
+              break
+            case 'decision':
+              addDecisionPart(message, event)
+              break
+          }
+        }
+
+        const addOrUpdateTextPart = (message, token) => {
+          const lastPart = message.parts[message.parts.length - 1]
+          if (lastPart && lastPart.type === 'text') {
+            lastPart.content += token
+          } else {
+            message.parts.push({ type: 'text', content: token })
+          }
+        }
+
+        const addReasoningPart = (message, content) => {
+          const currentStep = getCurrentStep(message)
+          if (!currentStep.reasoning) {
+            currentStep.reasoning = { type: 'reasoning', content: '' }
+          }
+          currentStep.reasoning.content += content
+        }
+
+        const addToolCallPart = (message, event) => {
+          const currentStep = getCurrentStep(message)
+          const toolCall = {
+            type: 'tool_call',
+            name: event.name,
+            args: event.args,
+            status: 'running',
+            result: null
+          }
+          if (!currentStep.toolCalls) {
+            currentStep.toolCalls = []
+          }
+          currentStep.toolCalls.push(toolCall)
+        }
+
+        const updateToolResult = (message, event) => {
+          const currentStep = getCurrentStep(message)
+          if (currentStep.toolCalls) {
+            const toolCall = currentStep.toolCalls.find(tc => tc.name === event.name)
+            if (toolCall) {
+              toolCall.status = 'success'
+              toolCall.result = event.result
+            }
+          }
+        }
+
+        const addDecisionPart = (message, event) => {
+          message.parts.push({
+            type: 'decision',
+            action: event.action,
+            asset: event.asset,
+            amount: event.amount
+          })
+        }
+
+        const getCurrentStep = (message) => {
+          if (!message.steps.length) {
+            message.steps.push({ reasoning: null, toolCalls: [] })
+          }
+          return message.steps[message.steps.length - 1]
+        }
+
+        const scrollToBottom = () => {
+          if (messagesContainer.value) {
+            messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+          }
+        }
+
+        const setupMockBackend = () => {
+          const originalFetch = window.fetch
+          window.fetch = async (url, options) => {
+            if (url === '/api/agent/chat') {
+              const body = JSON.parse(options.body)
+              return mockAgentResponse(body.message)
+            }
+            return originalFetch(url, options)
+          }
+        }
+
+        const mockAgentResponse = async (message) => {
+          const events = []
+          if (message.toLowerCase().includes('price') || message.toLowerCase().includes('sol')) {
+            events.push(
+              { type: 'message_start', role: 'assistant' },
+              { type: 'reasoning', content: 'Analyzing market conditions...' },
+              { type: 'reasoning', content: '\nChecking price data' },
+              { type: 'tool_call', name: 'fetch_price', args: { symbol: 'SOL' } },
+              { type: 'tool_result', name: 'fetch_price', result: { price: 180.45, change24h: 2.5 } },
+              { type: 'token', value: 'SOL is trading at $180.45 with positive momentum.' },
+              { type: 'decision', action: 'BUY', asset: 'SOL', amount: 1.5 },
+              { type: 'message_end' }
+            )
+          } else {
+            events.push(
+              { type: 'message_start', role: 'assistant' },
+              { type: 'token', value: 'I can help with market analysis, price checks, and trading recommendations!' },
+              { type: 'message_end' }
+            )
+          }
+
+          const encoder = new TextEncoder()
+          const stream = new ReadableStream({
+            async start(controller) {
+              for (const event of events) {
+                await new Promise(resolve => setTimeout(resolve, 100))
+                controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'))
+              }
+              controller.close()
+            }
+          })
+
+          return new Response(stream, { headers: { 'Content-Type': 'application/json' } })
+        }
+
+        return {
+          messages,
+          inputMessage,
+          isStreaming,
+          messagesContainer,
+          suggestions,
+          handleSend,
+          sendSuggestion
+        }
+      },
+      template: `
+        <div class="h-screen flex flex-col bg-layout">
+          <div class="border-b border-layer-line bg-columns px-4 py-3">
+            <h1 class="text-lg font-semibold text-foreground">AI Agent Demo</h1>
+            <p class="text-xs text-muted-foreground">Try: "Check SOL price", "Analyze market", or "Should I buy?"</p>
+          </div>
+          
+          <div class="flex-1 overflow-y-auto px-4 py-6 space-y-4" ref="messagesContainer">
+            <div v-if="messages.length === 0" class="max-w-2xl mx-auto">
+              <div class="border border-layer-line rounded-2xl p-6 space-y-3 bg-columns">
+                <h2 class="text-base font-medium text-foreground">👋 Welcome to AI Agent Chat</h2>
+                <p class="text-sm text-muted-foreground">I can help you with market analysis, trading strategies, and investment decisions.</p>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <button v-for="suggestion in suggestions" :key="suggestion" @click="sendSuggestion(suggestion)" class="px-3 py-1.5 text-xs bg-layout border border-layer-line rounded-lg hover:bg-theme-secondary hover:text-white transition-colors">
+                    {{ suggestion }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div v-for="message in messages" :key="message.id" class="max-w-2xl mx-auto">
+              <AIMessage :message="message" />
+            </div>
+          </div>
+          
+          <div class="border-t border-layer-line bg-layout px-4 py-3">
+            <div class="max-w-2xl mx-auto flex gap-2">
+              <input v-model="inputMessage" @keydown.enter="handleSend" :disabled="isStreaming" placeholder="Ask me anything..." class="flex-1 rounded-lg bg-columns border border-layer-line px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-theme-secondary disabled:opacity-50" />
+              <button @click="handleSend" :disabled="!inputMessage.trim() || isStreaming" class="h-9 w-9 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50 transition-colors flex items-center justify-center">
+                <div v-if="isStreaming" class="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `
+    }
+
+    createApp(App).mount('#app')
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/*
+
+    Name:       3024 night
+    Author:     Jan T. Sott (http://github.com/idleberg)
+
+    CodeMirror template by Jan T. Sott (https://github.com/idleberg/base16-codemirror)
+    Original Base16 color scheme by Chris Kempson (https://github.com/chriskempson/base16)
+
+    y
+e5c07b
+
+p
+c679dc
+
+or
+d29a66
+
+b | attr
+61afee
+
+r | v2
+e06b74
+
+red keyword to use
+#e06b74;
+*/
+
+
+.cm-s-3024-night.CodeMirror { 
+    background: #090300; 
+    color: #d6d5d4; 
+    font-family: Consolas, Menlo, Monaco, 'Lucida Console', 'Liberation Mono', 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Courier New', monospace, serif;
+    line-height: 1.6; /* Improved line spacing */
+    letter-spacing: 0.04em; /* Slightly more letter spacing */
+    /* Slightly larger font for readability */
+}
+.cm-s-3024-night div.CodeMirror-selected { background: #3a3432; }
+.cm-s-3024-night .CodeMirror-line::selection, .cm-s-3024-night .CodeMirror-line > span::selection, .cm-s-3024-night .CodeMirror-line > span > span::selection { background: rgba(58, 52, 50, .99); }
+.cm-s-3024-night .CodeMirror-line::-moz-selection, .cm-s-3024-night .CodeMirror-line > span::-moz-selection, .cm-s-3024-night .CodeMirror-line > span > span::-moz-selection { background: rgba(58, 52, 50, .99); }
+.cm-s-3024-night .CodeMirror-gutters { background: #090300; border-right: 0px; }
+.cm-s-3024-night .CodeMirror-guttermarker { color: #dd3f34; }
+.cm-s-3024-night .CodeMirror-guttermarker-subtle { color: #5c5855; }
+.cm-s-3024-night .CodeMirror-linenumber { 
+    color: #5c5855; 
+    padding-right: 8px; /* More space between line numbers and code */
+}
+.cm-s-3024-night .CodeMirror-cursor { border-left: 1px solid #807d7c; }
+.cm-s-3024-night span.cm-comment { color: #878580; }
+.cm-s-3024-night span.cm-atom { color: #d29a66; }
+.cm-s-3024-night span.cm-number { color: #d29a66; }
+.cm-s-3024-night span.cm-property { color: #e06b74; }
+.cm-s-3024-night span.cm-attribute { color: #000; }
+
+
+
+
+.cm-s-3024-night span.cm-keyword { color: #c679dc; }
+.cm-s-3024-night span.cm-string { color: #fded02; }
+.cm-s-3024-night span.cm-variable { color: #e5c07b; }
+.cm-s-3024-night span.cm-variable-2 { color: #e06b74; }
+.cm-s-3024-night span.cm-variable-3 { color: #9876AA; }
+.cm-s-3024-night span.cm-def { color: #e5c07b; }
+.cm-s-3024-night span.cm-bracket { color: #d6d5d4; }
+.cm-s-3024-night span.cm-tag { color: #db2d20; }
+.cm-s-3024-night span.cm-link { color: #a16a94; }
+.cm-s-3024-night span.cm-error { background: #db2d20; color: #807d7c; }
+
+.cm-s-3024-night .CodeMirror-line { 
+    padding: 0 4px; /* Add horizontal padding for text */
+}
+.cm-s-3024-night .CodeMirror-activeline-background { background: #2F2F2F; }
+.cm-s-3024-night .CodeMirror-matchingbracket { text-decoration: underline; color: white !important; }
+
+
