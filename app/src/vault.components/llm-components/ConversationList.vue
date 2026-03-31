@@ -1,5 +1,5 @@
 <template>
-    <div class="rounded  border-theme-lux  cursor-pointer pb-4 pt-1 px-0 shadow-sm">
+    <div class="rounded  border-theme-lux  cursor-pointer pb-4 pt-1 px-0 ">
         <div class="px-2">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex items-center gap-2 text-[10px] text-ui-neutral-400 font-mono">
@@ -36,7 +36,7 @@
                                 }}</span>
                             </div>
 
-                            <div v-if="m.type === 'text'" class=" border border-l-2 mt-2">
+                            <div v-if="m.type === 'text'" class="  border border-l-2 mt-2">
                                 <CasualTextMessage :text="m.text" :streaming="m.streaming" />
                             </div>
 

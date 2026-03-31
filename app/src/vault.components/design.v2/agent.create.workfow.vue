@@ -4,10 +4,10 @@
 
 
         <div class="  h-full flex flex-col   ">
-            <div class="  h-8  flex flex-col  ">
-                <div class=" lg:hidden  px-2 h-24  flex flex-row justify-between  ">
+            <div class="   h-12  flex flex-col  ">
+                <div class=" px-2 h-24 flex flex-row items-center justify-between gap-3  ">
                     <button variant="outline" @click="$emit('open-mobile-nav')"
-                        class=" mr-1 h-[30px] border-theme-layout hover:shadow  text-theme-primary font-semibold px-1 py-1 text-[12px] font-medium rounded-lg transition-all duration-200">
+                        class=" lg:hidden mr-1 h-[30px] border-theme-layout hover:shadow  text-theme-primary font-semibold px-1 py-1 text-[12px] font-medium rounded-lg transition-all duration-200">
                         <!-- text-[#db2777] -->
                         <svg class=" relative -top-[4px] w-8 h-8 text-ui-neutral-300 " width="40" height="40"
                             viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -15,12 +15,80 @@
                                 stroke-linecap="round" />
                         </svg>
                     </button>
+
+                    
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="text-right flex items-center space-x-1 text-theme-primary">
+                            <div class=" h-[30px]   px-1 w-full    border-theme-layout transition-all duration-300 ">
+                                <div
+                                    class="  flex justify-between items-center w-full   border-theme-layout py-1 h-[30px] text-theme-tertiary flex items-center space-x-0.5   ">
+                                    <span
+                                        class=" hover:text-neutral-300  cursor-pointer   mr-0  text-[11px] font-medium text-neutral-400  flex items-center transition-colors duration-300 ">
+                                        <div class="flex lg:mb-0.5 px-0">
+                                            <div
+                                                class="relative -bottom-[1px] h-[22px] flex items-center mr-2 border-theme-layout px-0 sm:px-0 px-0 lg:px-0">
+                                                <div class="flex lg:flex lg:justify-between lg:items-center">
+                                                    <div class="text-right flex items-center space-x-1 text-theme-primary">
+                                                        <span class=" flex bg-columns mr-1 border rounded-md  px-1">
+                                                            <svg class=" relative -bottom-[0.8px] mr-1 w-4 h-4 text-purple-400 "
+                                                                width="40" height="40" viewBox="0 0 40 40" fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg">
+                                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                                    d="M26 17H33.9965C33.9999 17.4812 34 18.0115 34 18.6V21.4C34 21.4028 34 21.4055 34 21.4083C34 21.608 34.0004 21.8011 34.0008 21.9878C34.0015 22.348 34.0022 22.6845 34 23H26C24.3431 23 23 21.6569 23 20C23 18.3431 24.3431 17 26 17ZM27 19H26C25.4477 19 25 19.4477 25 20C25 20.5523 25.4477 21 26 21H27C27.5523 21 28 20.5523 28 20C28 19.4477 27.5523 19 27 19Z"
+                                                                    fill="currentColor" />
+                                                                <path fill-rule="evenodd" clip-rule="evenodd"
+                                                                    d="M27.4222 8.08507C28.4846 8.17186 29.3717 8.35217 30.1779 8.76295C31.4951 9.43407 32.5659 10.5049 33.237 11.8221C33.6478 12.6283 33.8281 13.5154 33.9149 14.5778C33.9261 14.7141 33.9358 14.8548 33.9442 15H31.9965H26C23.2386 15 21 17.2386 21 20C21 22.7614 23.2386 25 26 25H31H32H33.9442C33.9358 25.1452 33.9261 25.2859 33.9149 25.4222C33.8281 26.4846 33.6478 27.3717 33.237 28.1779C32.5659 29.4951 31.4951 30.5659 30.1779 31.237C29.3717 31.6478 28.4846 31.8281 27.4222 31.9149C26.3809 32 25.087 32 23.4444 32H17.5731C15.914 32 14.3772 32 13.094 31.9161C11.8387 31.8341 10.6633 31.6657 9.82207 31.237C8.50493 30.5659 7.43407 29.4951 6.76295 28.1779C6.35217 27.3717 6.17186 26.4846 6.08507 25.4222C5.99999 24.3809 5.99999 23.087 6 21.4444V18.5556C5.99999 16.913 5.99999 15.6191 6.08507 14.5778C6.17186 13.5154 6.35217 12.6283 6.76295 11.8221C7.43407 10.5049 8.50493 9.43407 9.82207 8.76295C10.6633 8.33432 11.8387 8.16593 13.094 8.08388C14.3771 8 15.914 8 17.5731 8L23.4444 8C25.087 7.99999 26.3809 7.99999 27.4222 8.08507ZM12 13H18C18.5523 13 19 13.4477 19 14C19 14.5523 18.5523 15 18 15H12C11.4477 15 11 14.5523 11 14C11 13.4477 11.4477 13 12 13Z"
+                                                                    fill="currentColor" />
+                                                            </svg>
+                                                            <span
+                                                                class="flex text-[12px] lg:text-[12px] font-bold text-gray-800 dark:text-neutral-200">
+                                                                {{ walletBalanceMajor }}
+                                                                <span
+                                                                    class="opacity-60 ml-0.5 inline-flex font-medium text-theme-tertiary">
+                                                                    .{{ walletBalanceMinor }} <span class=" ml-0.5 text-green-500 ">USDc</span>
+                                                                </span>
+                                                            </span>
+                                                            
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                       
+                    </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <button
+                                class="h-[30px] w-[30px] inline-flex items-center justify-center rounded-lg border border-theme-layout bg-theme-secondary text-ui-neutral-300 hover:bg-theme-hover">
+                                <Settings class="h-4 w-4" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end"
+                            class="lg:px-1 bg-theme-secondary w-[200px] py-2 lg:rounded-box">
+                            <DropdownMenuGroup>
+                                <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                    View wallet
+                                </DropdownMenuItem>
+                                <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                    Export ledger
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                    Agent settings
+                                </DropdownMenuItem>
+                            </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
-            <!-- <div 
-                class=" mt-2 px-2 fixed scrollbar-custom  overflow-y-scroll bg-tokens border rounded z-50  h-[620px] pb-4 overflow-hidden flex flex-col  ">
+             <!-- <div 
+                class=" mt-2 px-2 fixed scrollbar-custom  overflow-y-scroll bg-tokens border rounded z-50  h-[720px] pb-4 overflow-hidden flex flex-col  ">
                 <agentDetailPane class=" " />
-            </div> -->
+            </div>  -->
 
 
             <div class="  z-10 scrollbar-custom py-6 px-3 border-t  flex-1 overflow-y-scroll flex flex-col  ">
@@ -28,9 +96,9 @@
                 <div class="   ">
 
                     <div
-                        class=" my-0 flex justify-end mx-auto w-full max-w-screen  lg:rounded md:rounded-none lg:border-0 ">
+                        class="  my-0 flex justify-end mx-auto w-full max-w-screen  lg:rounded md:rounded-none lg:border-0 ">
                     </div>
-                    <div class=" w-full px-40 ">
+                    <div class=" w-full lg:px-40 ">
                         <!-- <MarketChart />
                         <IntentBacktestTrades /> -->
                         <ConversationList :messages="effectiveMessages" @message-edit="onMessageEdit" />
@@ -53,7 +121,7 @@
                 </div>
 
             </div>
-            <div class=" px-40 min-h-[6rem] pb-4 flex flex-col justify-end  ">
+            <div class=" lg:px-40 min-h-[6rem] pb-4 flex flex-col justify-end  ">
 
                 <div class="  z-40 px-3">
                     <!-- Input border-1.5  -->
@@ -165,6 +233,7 @@
 
 <script>
 
+
 import agentDetailPane from "./agent.detail.pane.vue";
 import MarketChart from "../llm-components/MarketChart.vue";
 import tokens from "@/data/tokens";
@@ -178,6 +247,8 @@ import LLMOutput from '../llm-components/LLMOutput.vue';
 import Research from '../llm-components/Research.vue';
 import ResultFlow from '../llm-components/ResultFlow.vue';
 import StreamViewer from '../llm-components/StreamViewer.vue';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Settings } from 'lucide-vue-next'
 
 /*
 
@@ -233,6 +304,13 @@ export default {
         Analysis,
         ResultFlow,
         StreamViewer,
+        DropdownMenu,
+        DropdownMenuContent,
+        DropdownMenuGroup,
+        DropdownMenuItem,
+        DropdownMenuSeparator,
+        DropdownMenuTrigger,
+        Settings,
 
 
         ///
@@ -249,6 +327,9 @@ export default {
             tokens: tokens,
             chatInput: '',
             editingMessageId: null,
+            walletBalanceMajor: '7,890',
+            walletBalanceMinor: '03',
+            walletDelta: 1.84,
             conversationMessages: [
                 {
                     id: 'u1',
