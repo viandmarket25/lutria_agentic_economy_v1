@@ -309,7 +309,7 @@ export default {
     <style>
       .ink{stroke:#6b6d76;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
       .soft{stroke:#8b8d95;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-      .fill-robot{fill:#dfd7c8}
+      .fill-robot{fill:#f6f6f6}
       .fill-warm{fill:#dca98b}
       .fill-blue{fill:#7b9db5}
       .fill-gray{fill:#d8d6d2}

@@ -1,32 +1,36 @@
-import { ref } from "vue";
-import { ComputeBudgetProgram, Transaction, Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
-import * as anchor from '@coral-xyz/anchor'
-// import idl from "@/data/idl.json"; // your Anchor IDL
-// import vaults from "@/data/vaults.json"; // vaults with pdas
-// import pdas from "@/data/pdas.json"
-// import vtWalletAdapter from "@/libs/vault";
-/*
-//console.log('pdas', pdas)
-// RPC + Program ID
-const RPC_URL = "https://devnet.helius-rpc.com/?api-key=c4b926d8-f05d-4ef2-be1e-36d57a9f5639"; // or mainnet RPC
-const PROGRAM_ID = new PublicKey(pdas.metadata.programId);
-// Vault PDA (replace with your program’s PDA)
-const VAULT_PDA = new PublicKey(pdas.addresses.vault);
-//import WalletConnector from "@/libs/wallet.connectors"
-*/
+import * as web3 from "@solana/web3.js";
+const { Transaction, Connection, PublicKey, SystemProgram } = web3
+import { getAssociatedTokenAddress, TOKEN_PROGRAM_ID as SPL_TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import agentic_vault_sdk from "@lutria/agentic-vault-sdk";
 
+const DEFAULT_RPC =
+    import.meta.env.VITE_SOLANA_RPC ||
+    "https://api.devnet.solana.com";
+const DEFAULT_USDC_MINT =
+    import.meta.env.VITE_USDC_MINT ||
+    "USDCoctVLVnvTXBEuP9s8hntucdJokbo17RwHuNXemT";
+const DEFAULT_TOKEN_PROGRAM_ID =
+    import.meta.env.VITE_TOKEN_PROGRAM_ID ||
+    SPL_TOKEN_PROGRAM_ID.toBase58();
 
-// import ACCOUNTS from '@/libs/lutria_agent_sdk_v1/getters/accounts'
-// import CONSTANTS from '@/libs/lutria_agent_sdk_v1/constants'
-// import PDAS from '@/libs/lutria_agent_sdk_v1/utils/z__pdas.js' //'@/utils/z__pdas.js';
-// import { send } from '@/libs/lutria_agent_sdk_v1/scripts/send.js' //'./send.js';
-// import { claim } from '@/libs/lutria_agent_sdk_v1/scripts/claim.js' //'./claim.js';
-// import UTILS from '@/libs/lutria_agent_sdk_v1/utils/utils.js' //'@/utils/utils.js';
-// import { createTransaction, execute } from "@/libs/lutria_agent_sdk_v1/utils/execute.transaction.js";
-// import transferMetadata from "@/libs/lutria_agent_sdk_v1/utils/metadata.js";
+const toU64 = (amount, decimals = 6) => {
+    if (amount === null || amount === undefined || amount === "") return 0n;
+    const raw = String(amount).replace(/,/g, "");
+    const [whole = "0", frac = ""] = raw.split(".");
+    const fracPadded = (frac + "0".repeat(decimals)).slice(0, decimals);
+    const base = 10n ** BigInt(decimals);
+    return BigInt(whole || "0") * base + BigInt(fracPadded || "0");
+};
 
-// import * as cryptoBrowser from 'crypto-browserify';
-// console.log(cryptoBrowser)
+const fromU64 = (value, decimals = 6) => {
+    if (value === null || value === undefined) return 0;
+    const raw = typeof value === "bigint" ? value : BigInt(value);
+    const base = 10n ** BigInt(decimals);
+    const whole = raw / base;
+    const frac = raw % base;
+    const fracStr = frac.toString().padStart(decimals, "0").replace(/0+$/, "");
+    return Number(fracStr ? `${whole.toString()}.${fracStr}` : whole.toString());
+};
 
 class LocalAdapter {
 
@@ -39,6 +43,18 @@ class LocalAdapter {
         this.account = null;
         this.vault = null;
         //this.walletConnector = new WalletConnector();
+        this.config = {
+            rpcUrl: DEFAULT_RPC,
+            usdcMint: DEFAULT_USDC_MINT,
+            tokenProgramId: DEFAULT_TOKEN_PROGRAM_ID,
+        };
+        this.ctx = {
+            connection: null,
+            wallet: null,
+            _accounts: {
+                getFormattedPools: async () => [],
+            },
+        };
     }
 
     init = async (WalletConnector) => {
@@ -46,47 +62,35 @@ class LocalAdapter {
         //console.log(WalletConnector)
         this.walletConnector = WalletConnector;
         if (this.walletConnector.connected) {
-            this.connection = new Connection(CONSTANTS.DEVNET_RPC, 'confirmed');
-            //console.log('connection ===', this.connection, this.walletConnector.WalletProvider);
-            this.provider = new anchor.AnchorProvider(this.connection, this.walletConnector.WalletProvider, {
-                preflightCommitment: 'processed',
-            })
-            this.publicKey = new PublicKey(this.walletConnector.publicKey);;
-            this.program = new anchor.Program(idl, this.provider);
-            this.ProgramInstance = new vtWalletAdapter(this.program, this.provider);
-            //console.log('Anchor provider ready:', this.provider)
-            //console.log('Program instance:', this.program)
-            // this.connection = await this.GLOBAL_PROGRAM_INSTANCE.useProgram.localAdapter.connection
-            this.pdas = new PDAS(this.connection, null);
-            this.accounts = new ACCOUNTS(this.connection, null);
-            // ==================================================
+            this.connection = new Connection(this.config.rpcUrl, "confirmed");
+            this.publicKey = new PublicKey(this.walletConnector.publicKey);
+            this.usdcMint = new PublicKey(this.config.usdcMint);
+            this.tokenProgramId = new PublicKey(this.config.tokenProgramId);
             this.ctx = {
                 connection: this.connection,
                 wallet: {
                     payer: {
-                        publicKey: this.publicKey
+                        publicKey: this.publicKey,
                     },
-                    publicKey: this.publicKey
+                    publicKey: this.publicKey,
                 },
-                _accounts: this.accounts,
-                pdas: this.pdas,
-            }
-            // ====================================================
+                _accounts: {
+                    getFormattedPools: async () => [],
+                },
+            };
 
         } else {
 
         }
     }
 
-    toRawAmount = (uiAmount) => {
-        uiAmount = uiAmount.toFixed(6);
-        const decimals = 6;
-        const [whole, frac = ""] = uiAmount.split(".");
-        const fracPadded = frac.padEnd(decimals, "0").slice(0, decimals); // trim/pad fraction
-        return new anchor.BN(whole + fracPadded);
+    ensureConnected = () => {
+        if (!this.walletConnector?.connected || !this.publicKey || !this.connection) {
+            throw new Error("Wallet not connected.");
+        }
     }
 
-    signTransaction = async (ix) => {
+    signAndSend = async (ix) => {
         try {
             // 1. Build fresh transaction
             const tx = new Transaction().add(ix);
@@ -113,158 +117,125 @@ class LocalAdapter {
             if (err.message?.includes('already been processed')) {
                 return { status: 'processed' }
             }
-            if (err.getLogs) {
-                console.error("Program logs:", await err.getLogs());
-            }
             console.error("Transaction error:", err);
             throw err;
         }
     };
 
-    send = async (_denomination, address, mint) => {
-
-
-
-        const ctx = this.ctx;
-        // ==========
-        const denomination = UTILS.decimal6(_denomination); // 1 usdc
-        const pool = await this.accounts.getPool(denomination);
-        //console.log(pool, await this.accounts.getPools())
-        if (pool) {
-            //console.log(`<< Pool >> `, pool.pda);
-            const proof = UTILS.createRandomProof(crypto) // crypto.randomBytes(32);
-            console.log('proof length: ', proof.length, proof);
-            const recipientAddress = new PublicKey(address).toBuffer(); // ctx.claimerWallet.publicKey.toBuffer(); // In real scenario, this would be Clara's actual address
-            console.log(address.length, recipientAddress, recipientAddress.length);
-            console.log('proof hex length: ', UTILS.proofHex(proof).length);
-            console.log(`proof (hex): ${UTILS.proofHex(proof)}`);
-            console.log(`Recipient address: ${recipientAddress} `);
-            console.log('proof buffer length', UTILS.proofBuffer(proof).length, UTILS.proofBuffer(proof))
-            //return
-            const commitmentHash = UTILS.hashSha256([proof, recipientAddress], crypto);
-            // ============ metadata
-            const metadata = transferMetadata(null);
-            const senderPublicKey = UTILS.createRandomProof(crypto) // crypto.randomBytes(32);
-            const receiverPublicKey = UTILS.createRandomProof(crypto) // crypto.randomBytes(32);
-            const _send = await send(ctx, denomination, commitmentHash, metadata, senderPublicKey, receiverPublicKey);
-            const tx = await createTransaction(CONSTANTS.VAULT_PROGRAM_ID_PK, _send.accounts, _send.data);
-            // this.walletConnector.WalletProvider.
-            const signature = await execute(
-                this.connection,
-                tx,
-                ctx.wallet, [this.walletConnector.WalletProvider], true
-            );
-            console.log(`sig >>> ${signature}`);
-        }
+    parseAgentId = (vaultId) => {
+        if (typeof vaultId === "number") return vaultId;
+        if (typeof vaultId === "bigint") return Number(vaultId);
+        const raw = String(vaultId);
+        const digits = raw.match(/\d+/g);
+        if (digits && digits.length) return Number(digits.join(""));
+        const parsed = Number(raw);
+        if (!Number.isNaN(parsed)) return parsed;
+        throw new Error(`Invalid agent id: ${vaultId}`);
     }
 
-    claim = async (_proof, _denomination, mint) => {
-        //console.log(_proof, _proof.length, _denomination, mint);
-        const ctx = this.ctx;
-        const denomination = UTILS.decimal6(_denomination); // 1 usdc
-        const pool = await this.accounts.getPool(denomination);
-        if (pool) {
-            console.log(pool);
-            console.log(`using proof hex: ${_proof}`);
-            const proof = UTILS.proofBuffer(_proof) // Buffer.from(proofHex, 'hex');
-            console.log(`using proof: ${proof}`);
-            const claimerAddress = new PublicKey(ctx.wallet.publicKey).toBuffer();
-            console.log(`claimer: , ${claimerAddress} `)
-            //return
-            const _chash = UTILS.hashSha256([proof, claimerAddress], crypto);
-            const _claim = await claim(ctx, denomination, _chash, proof);
-            const tx = await createTransaction(CONSTANTS.VAULT_PROGRAM_ID_PK, _claim.accounts, _claim.data);
-            const signature = await execute(
-                this.connection,
-                tx,
-                ctx.wallet, [this.walletConnector.WalletProvider], true
-            );
-            console.log(`sig >>> ${signature}`);
+    getAgentAccounts = async (vaultId) => {
+        const agentId = this.parseAgentId(vaultId);
+        const [agentPda] = agentic_vault_sdk.pdas.Agent.pda({ agent_id: agentId });
+        const [agentUsdcPda] = await agentic_vault_sdk.pdas.derive_agent_usdc_account({
+            agent_account: agentPda,
+            usdc_mint_account: this.usdcMint,
+        });
+        return { agentId, agentPda, agentUsdcPda };
+    }
+
+    getVault = async (vaultId) => {
+        this.ensureConnected();
+        const { agentPda } = await this.getAgentAccounts(vaultId);
+        const account = await agentic_vault_sdk.accounts.agent.fetchAgent(this.connection, agentPda);
+        return { pubkey: agentPda, account };
+    }
+
+    getUserVaultBalance = async (vaultId) => {
+        const vault = await this.getVault(vaultId);
+        if (!vault?.account) {
+            return { shares: 0, userUsdc: 0 };
         }
+        const available = vault.account.available_assets ?? 0n;
+        const total = vault.account.total_assets ?? 0n;
+        return {
+            shares: fromU64(total),
+            userUsdc: fromU64(available),
+        };
+    }
+
+    getSplTokenBalance = async () => {
+        this.ensureConnected();
+        const tokenAccounts = await this.connection.getParsedTokenAccountsByOwner(
+            this.publicKey,
+            { mint: this.usdcMint }
+        );
+        const uiAmount = tokenAccounts.value.reduce((sum, acct) => {
+            const parsed = acct.account.data.parsed?.info?.tokenAmount;
+            return sum + (parsed?.uiAmount || 0);
+        }, 0);
+        return { uiAmount };
     }
 
     deposit = async (vaultId, amount) => {
-        let vaultMetrics = await this.ProgramInstance.getVaultMetrics(vaultId);
-        console.log('vault metrics before deposit ======== ', vaultMetrics)
-        console.log(vaultId, amount)
-        const usdcMint = new PublicKey(pdas.addresses.usdcMint);
-        console.log()
-        const sender = {
-            publicKey: this.provider.wallet.publicKey,
-            payer: { publicKey: this.provider.wallet.publicKey }, // this.publicKey.value
-        }
-        console.log('sender ==========', sender)
-        amount = this.toRawAmount(amount);
-        console.log(amount, this.toRawAmount, this)
-        //return
-        // -------------- instruction ( get ix from vault lib )
-        const ix = await this.ProgramInstance.deposit(vaultId, amount, sender, usdcMint);
-        console.log('transaction (instruction): ', ix);
-        const confirmedTx = await this.signTransaction(ix);
-        console.log(confirmedTx);
-        vaultMetrics = await this.ProgramInstance.getVaultMetrics(vaultId);
-        console.log('vault metrics after deposit ======== ', vaultMetrics)
-
-
-        /*
-        const tx = new Transaction();
-        tx.add(ix);
-        const { blockhash, lastValidBlockHeight } = await this.connection.getLatestBlockhash();
-        console.log(blockhash)
-        tx.recentBlockhash = blockhash;
-        tx.lastValidBlockHeight = lastValidBlockHeight;
-        tx.feePayer = this.publicKey;
-        console.log(tx);
-        const signature = await this.walletConnector.WalletProvider.signTransaction(tx);
-        const txid = await this.connection.sendRawTransaction(
-            signature.serialize(),
+        this.ensureConnected();
+        const { agentPda, agentUsdcPda } = await this.getAgentAccounts(vaultId);
+        const vault = await this.getVault(vaultId);
+        const depositorUsdcAccount = await getAssociatedTokenAddress(
+            this.usdcMint,
+            this.publicKey,
+            false,
+            this.tokenProgramId,
+            ASSOCIATED_TOKEN_PROGRAM_ID
+        );
+        const ix = await agentic_vault_sdk.instructions.deposit(
             {
-                skipPreflight: false
+                agent_account: agentPda,
+                agent_usdc_account: agentUsdcPda,
+                owner_account: vault.account?.owner || this.publicKey,
+                usdc_mint_account: this.usdcMint,
+                system_program: SystemProgram.programId,
+                token_program: this.tokenProgramId,
+                depositor_account: this.publicKey,
+                depositor_usdc_account: depositorUsdcAccount,
+            },
+            {
+                amount: toU64(amount),
             }
         );
-        
-        const confirmedTx = await this.connection.confirmTransaction(txid, "confirmed");
-        */
-
-
-
+        return await this.signAndSend(ix);
     }
 
     // Withdraw
     withdraw = async (vaultId, amount) => {
         if (!amount) return;
-        // Get current balances
-        const usdcMint = new PublicKey(pdas.addresses.usdcMint);
-        const initialUserSharesBalance = await this.ProgramInstance.getUserSharesBalance(vaultId, this.provider.wallet.publicKey);
-        const initialVaultUsdcBalance = await this.ProgramInstance.getVaultUsdcBalance(vaultId, usdcMint);
-        console.log("Initial user shares:", initialUserSharesBalance);
-        console.log("Initial vault USDC:", initialVaultUsdcBalance);
-        const receiver = {
-            publicKey: this.provider.wallet.publicKey,
-            payer: { publicKey: this.provider.wallet.publicKey }, // this.publicKey.value
-        }
-        const sharesToWithdraw = amount // sharesPercent // 5% try
-        //console.log('user shares: \n', initialUserSharesBalance, 'shares to withdraw:c', sharesToWithdraw, 'amount in usdc: ', amount, 'shares/2: ', halfShares, 'shares %:', sharesPercent)
-        //return;
-        const ix = await this.ProgramInstance.withdraw(vaultId, sharesToWithdraw, receiver, usdcMint);
-        //console.log(chalk.green("Withdrawal successful:"), ix);
-        console.log('transaction (instruction): ', ix);
-        const confirmedTx = await this.signTransaction(ix);
-        console.log(confirmedTx);
-        // Verify balances after withdrawal
-        const finalUserSharesBalance = await this.ProgramInstance.getUserSharesBalance(vaultId, this.provider.wallet.publicKey);
-        const finalVaultUsdcBalance = await this.ProgramInstance.getVaultUsdcBalance(vaultId, usdcMint);
-        console.log("Final user shares:", finalUserSharesBalance);
-        console.log("Final vault USDC:", finalVaultUsdcBalance);
-
+        this.ensureConnected();
+        const { agentPda, agentUsdcPda } = await this.getAgentAccounts(vaultId);
+        const vault = await this.getVault(vaultId);
+        const receiverUsdcAccount = await getAssociatedTokenAddress(
+            this.usdcMint,
+            this.publicKey,
+            false,
+            this.tokenProgramId,
+            ASSOCIATED_TOKEN_PROGRAM_ID
+        );
+        const ix = await agentic_vault_sdk.instructions.withdraw(
+            {
+                agent_account: agentPda,
+                agent_usdc_account: agentUsdcPda,
+                owner_account: vault.account?.owner || this.publicKey,
+                usdc_mint_account: this.usdcMint,
+                system_program: SystemProgram.programId,
+                token_program: this.tokenProgramId,
+                receiver_account: this.publicKey,
+                receiver_usdc_account: receiverUsdcAccount,
+            },
+            {
+                amount: toU64(amount),
+            }
+        );
+        return await this.signAndSend(ix);
     };
 
-    getSplTokenBalance = async () => {
-        return new Promise(async (resolve) => {
-            const usdcBalance = await this.ProgramInstance.getSplTokenBalance(this.provider.wallet.publicKey, pdas.addresses.usdcMint);
-            resolve(usdcBalance);
-        })
-    }
 }
 
 

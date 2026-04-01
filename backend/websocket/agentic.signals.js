@@ -124,7 +124,11 @@ signals.use("agentic/ask", async (message) => {
       } else if (typeof agentMessage.content === "string") {
         const { safeJsonParse } = await getChatUtils();
         const parsed = safeJsonParse(agentMessage.content.trim());
-        responsePayload = parsed.error ? { raw: agentMessage.content } : parsed.value;
+        if (parsed.error) {
+          responsePayload = agentMessage.content;
+        } else {
+          responsePayload = parsed.value;
+        }
       }
     }
 
@@ -134,6 +138,7 @@ signals.use("agentic/ask", async (message) => {
       response: responsePayload,
       toolResults: toolResults || []
     });
+    console.log("agentic/ask response payload:", payload);
     await signals.broadcast(message.topic, payload);
   } catch (error) {
     const payload = buildResponsePayload(message, {
@@ -141,6 +146,7 @@ signals.use("agentic/ask", async (message) => {
       requestId,
       error: error?.message || "Agentic runtime error"
     });
+    console.log("agentic/ask error payload:", payload);
     await signals.broadcast(message.topic, payload);
   }
 });

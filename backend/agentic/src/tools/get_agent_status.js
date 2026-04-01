@@ -1,9 +1,8 @@
-import { PublicKey } from "@solana/web3.js";
-import ACCOUNTS from "../../../../sdk/getters/accounts.js";
+import agentic_vault_sdk from "@lutria/agentic-vault-sdk";
 
 export const get_agent_status = {
   name: "get_agent_status",
-  description: "Get status and positions for an agent",
+  description: "Get on-chain agent account info",
   schema: {
     type: "object",
     properties: {
@@ -11,45 +10,28 @@ export const get_agent_status = {
     },
     required: ["agent_id"]
   },
-  handler: async ({ agent_id }, ctx) => {
+  handler: async (args = {}, ctx) => {
+    const { agent_id } = args || {};
     try {
-      let agentWallet;
-      
-      // First try to get agent wallet from agent wallet manager
-      agentWallet = ctx.agentWalletManager.getAgentWalletPublicKey(agent_id);
-      
-      // If not found locally, fetch from blockchain
-      if (!agentWallet) {
-        const accounts = new ACCOUNTS(ctx.connection);
-        const agentInfo = await accounts.getAgentKeyById(agent_id);
-        if (!agentInfo) {
-          return {
-            success: false,
-            error: `Agent ${agent_id} not found`
-          };
-        }
-        agentWallet = agentInfo.agentAddress;
+      if (!agent_id) {
+        return { success: false, error: "Invalid agent_id" };
       }
 
-      // Get agent balance
-      const balance = await ctx.connection.getBalance(new PublicKey(agentWallet));
+      const agents = await agentic_vault_sdk.accounts.agent.fetchAgents(ctx.connection);
+      const target = agents.find((item) => Number(item.account.agent_id) === Number(agent_id));
 
-      // Get positions
-      const accounts = new ACCOUNTS(ctx.connection);
-      const positions = await accounts.getPositions(agent_id) || [];
+      if (!target) {
+        return { success: false, error: `Agent ${agent_id} not found` };
+      }
 
       return {
         success: true,
         agent_id,
-        wallet: agentWallet,
-        balance: balance / 1e9, // Convert lamports to SOL
-        positions: positions
+        pubkey: target.pubkey?.toString?.() || target.pubkey,
+        account: target.account
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error.message
-      };
+      return { success: false, error: error.message };
     }
   }
 };

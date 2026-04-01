@@ -1,6 +1,6 @@
 import fs from "fs";
 import dotenv from "dotenv";
-import { Keypair, Connection, PublicKey } from "@solana/web3.js";
+import { Keypair } from "@solana/web3.js";
 import bs58 from "bs58";
 import chalk from "chalk";
 import ora from "ora";
@@ -8,10 +8,10 @@ import { loadWallet } from "./wallet/load-wallet.js";
 import { ToolRegistry } from "./tool-registry.js";
 import { runAgent } from "./agent.js";
 import { setupTools } from "./tools/index.js";
-import CONSTANTS from "../../../sdk/constants.js";
 import AgentWalletManager from "./wallet/agent-wallet-manager.js";
-import ACCOUNTS from "../../../sdk/getters/accounts.js";
 import { resolveAgenticPath } from "./paths.js";
+import agentic_vault_sdk from "@lutria/agentic-vault-sdk";
+import { connection } from "./config/solana.js";
 
 const modePath = resolveAgenticPath("mode.json");
 const mode = JSON.parse(fs.readFileSync(modePath, "utf8"));
@@ -19,8 +19,6 @@ const mode = JSON.parse(fs.readFileSync(modePath, "utf8"));
 dotenv.config({
     path: resolveAgenticPath(mode.dev ? ".env.dev" : ".env")
 });
-
-const connection = new Connection(CONSTANTS.DEVNET_RPC, "confirmed");
 
 class AgenticManager {
     constructor() {
@@ -110,15 +108,19 @@ class AgenticManager {
 
     async getAgentsByOwner(ownerWallet) {
         try {
-            const accounts = new ACCOUNTS(this.connection);
-            const agents = await accounts.getAgentsByOwner(ownerWallet);
-            
-            if (agents.error) {
-                console.error(`Error fetching agents: ${agents.error}`);
-                return { success: false, error: agents.error, agents: [] };
-            }
-            
-            return { success: true, agents: agents };
+            const agents = await agentic_vault_sdk.accounts.agent.fetchAgents(this.connection);
+            const owner = ownerWallet?.toString ? ownerWallet.toString() : String(ownerWallet);
+            const filtered = agents.filter((item) => {
+                const account = item.account || {};
+                const ownerField =
+                    account.owner_account ||
+                    account.owner_address ||
+                    account.owner ||
+                    account.owner_wallet ||
+                    "";
+                return ownerField && ownerField.toString() === owner;
+            });
+            return { success: true, agents: filtered };
         } catch (error) {
             console.error(`Error fetching agents: ${error.message}`);
             return { success: false, error: error.message, agents: [] };

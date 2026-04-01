@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-columns px-3 py-2">
+    <div class="bg-columns px-0 py-2">
         <div class="text-[11px] text-ui-neutral-300 leading-relaxed flex items-center gap-2 font-mono">
             <span>{{ text }}</span>
             <span class="inline-flex h-[10px] w-[10px] bg-accent/60 thinking-bar"></span>

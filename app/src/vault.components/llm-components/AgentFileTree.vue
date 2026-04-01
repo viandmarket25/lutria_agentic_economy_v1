@@ -1,26 +1,32 @@
 <template>
     <div class="mt-2">
 
-        <div class="mt-2 rounded border-theme-lux  px-2 py-2">
+        <div class="mt-2 rounded border-theme-lux  px-2 py-2 flex flex-col h-full">
             <div class="text-[11px] text-ui-neutral-400 font-mono flex items-center justify-between">
                 <span>DEFI AGENTS</span>
                 <span>{{ filesLocal.length }} nodes</span>
             </div>
-            <div class="mt-2 space-y-1 text-[12px] text-ui-neutral-300">
+            <div class="mt-2 space-y-1 text-[12px] text-ui-neutral-300 flex-1">
                 <template v-for="node in filesLocal" :key="node.id">
                     <button v-if="node.type === 'folder'" @click="toggle(node)"
                         class="group w-full flex items-center gap-2 text-left hover:bg-theme-hover rounded px-1 py-0.5">
                         <span class=" text-[14px] text-ui-neutral-400">
-
-
-                            <svg class=" relative -top-[1px] inline-flex w-4 h-4 " xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24" stroke-width="2.0" stroke="currentColor">
+                            <svg v-if="isOpen(node.id)"
+                                class="relative -top-[1px] inline-flex w-5 h-5 transition-all duration-200"
+                                :class="isOpen(node.id) ? 'rotate-0 opacity-100 text-ui-neutral-200' : ''"
+                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776" />
                             </svg>
-
-
-                            <!-- {{ isOpen(node.id) ? '▾' : '▸' }} -->
+                            <svg v-else
+                                class="relative -top-[1px] inline-flex w-5 h-5 transition-all duration-200"
+                                :class="!isOpen(node.id) ? 'opacity-60 text-ui-neutral-400' : ''"
+                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                            </svg>
                         </span>
                         <span class="font-medium truncate max-w-[160px]">{{ node.name }}</span>
                         <span v-if="node.meta" class="text-[10px] text-ui-neutral-400 font-mono">{{ node.meta }}</span>
@@ -37,12 +43,46 @@
                     </button>
                     <transition name="filetree">
                         <div v-if="node.type === 'folder' && isOpen(node.id)" class="ml-4 space-y-1">
-                            <div v-for="child in node.children" :key="child.id" @click="$emit('select', { child, parentId: node.id })"
-                                class="flex items-center gap-2 px-1 py-0.5 rounded hover:bg-theme-hover cursor-pointer">
+                            <div v-for="child in node.children" :key="child.id"
+                                :class="['group relative flex items-center gap-2 px-1 py-0.5 rounded hover:bg-theme-hover cursor-pointer', child.id === activeConversationId ? 'bg-theme-hover' : '']">
 
-                                <span class="ml-4 ">{{ child.name }}</span>
+                                <button @click="$emit('select', { child, parentId: node.id })"
+                                    :class="child.id === activeConversationId ? 'text-ui-neutral-100' : ''"
+                                    class="ml-4 text-left flex-1 truncate">
+                                    {{ child.name }}
+                                </button>
                                 <span v-if="child.meta" class="text-[10px] text-ui-neutral-400 font-mono">{{ child.meta
                                     }}</span>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger as-child>
+                                        <button
+                                            class="cursor-pointer opacity-0 group-hover:opacity-100 transition text-ui-neutral-400 hover:text-ui-neutral-200">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                                                xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 6.5c.69 0 1.25-.56 1.25-1.25S12.69 4 12 4s-1.25.56-1.25 1.25S11.31 6.5 12 6.5Zm0 6.5c.69 0 1.25-.56 1.25-1.25S12.69 10 12 10s-1.25.56-1.25 1.25S11.31 13 12 13Zm0 6.5c.69 0 1.25-.56 1.25-1.25S12.69 17 12 17s-1.25.56-1.25 1.25S11.31 19.5 12 19.5Z"
+                                                    fill="currentColor" />
+                                            </svg>
+                                        </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end"
+                                        class="bg-theme-secondary w-[160px] py-2 lg:rounded-box">
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuItem class="text-[11px] text-ui-neutral-300"
+                                                @click="emitChildAction('duplicate', child, node.id)">
+                                                Duplicate
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem class="text-[11px] text-ui-neutral-300"
+                                                @click="emitChildAction('rename', child, node.id)">
+                                                Rename
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem class="text-[11px] text-red-400"
+                                                @click="emitChildAction('delete', child, node.id)">
+                                                Delete
+                                            </DropdownMenuItem>
+                                        </DropdownMenuGroup>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </div>
                         </div>
                     </transition>
@@ -59,6 +99,8 @@
 </template>
 
 <script>
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+
 export default {
     props: {
         files: {
@@ -86,7 +128,19 @@ export default {
                     ]
                 },
             ]
+        },
+        activeConversationId: {
+            type: [String, Number],
+            default: null
         }
+    },
+    components: {
+        DropdownMenu,
+        DropdownMenuContent,
+        DropdownMenuGroup,
+        DropdownMenuItem,
+        DropdownMenuSeparator,
+        DropdownMenuTrigger
     },
     data() {
         return {
@@ -103,6 +157,9 @@ export default {
         }
     },
     methods: {
+        emitChildAction(action, child, parentId) {
+            this.$emit('child-action', { action, child, parentId })
+        },
         toggle(node) {
             const id = node.id
             let isOpen = false

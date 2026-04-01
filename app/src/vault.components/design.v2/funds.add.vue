@@ -488,38 +488,10 @@ SECURITY NOTES:
         },
 
         async send() {
-            // Validate confirmation first
-            if (!this.validateConfirmation()) {
-                return;
-            }
-
-            // ================== validate form
-            // this.validateForm();
-            this.isSubmitting = true;
-
-            try {
-                await this.GLOBAL_PROGRAM_INSTANCE.useProgram.localAdapter.send(
-                    Number(this.form.amount),
-                    this.form.recipientAddress || this.WalletConnector.publicKey,
-                    null
-                );
-
-                // Reset form after successful send
-                this.resetProofFlow();
-
-                this.$emit("show-toast", {
-                    type: "success",
-                    message: "Transaction sent successfully!"
-                });
-            } catch (error) {
-                console.error("Send error:", error);
-                this.$emit("show-toast", {
-                    type: "error",
-                    message: "Failed to send transaction. Please try again."
-                });
-            } finally {
-                this.isSubmitting = false;
-            }
+            this.$emit("show-toast", {
+                type: "error",
+                message: "Legacy zk send is disabled."
+            });
         },
 
         resetProofFlow() {
@@ -536,11 +508,10 @@ SECURITY NOTES:
         },
 
         async claim() {
-            await this.GLOBAL_PROGRAM_INSTANCE.useProgram.localAdapter.claim(
-                this.form.proof,
-                Number(this.form.amount),
-                null
-            );
+            this.$emit("show-toast", {
+                type: "error",
+                message: "Legacy zk claim is disabled."
+            });
         },
         async pasteFromClipboard(field) {
             try {

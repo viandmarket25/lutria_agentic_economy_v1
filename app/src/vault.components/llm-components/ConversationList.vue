@@ -13,31 +13,39 @@
 
             <div ref="scrollEl" class=" py-6 mt-4 space-y-3">
                 <div v-for="m in localMessages" :key="m.id"
-                    :class="['group rounded bg-columns p-3 transition hover:bg-theme-hover', m.role === 'user' ? 'ml-auto w-fit max-w-[520px]' : 'mr-auto max-w-[620px] w-full']">
+                    :class="['group rounded bg-columns py-3 transition relative', m.role === 'user' ? 'ml-auto w-fit max-w-[520px]' : 'mr-auto max-w-[620px] w-full']">
                     <div class="flex items-start gap-2" :class="m.role === 'user' ? 'flex-row-reverse text-right' : ''">
                         <!-- <span
                             class="inline-flex h-5 w-5 items-center justify-center border border-theme-lux bg-theme-tertiary text-[10px] font-medium text-ui-neutral-300"
                             :class="m.role === 'user' ? 'ml-2' : 'mr-2'">
                             {{ m.roleShort }}
                         </span> -->
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between gap-2 text-[10px] text-ui-neutral-400 font-mono"
-                                :class="m.role === 'user' ? 'flex-row-reverse' : ''">
-                                <div class="flex items-center gap-2"
+                        <div class=" flex-1">
+                            <div class="flex items-center justify-between gap-2 text-[10px] text-ui-neutral-400 font-mono absolute top-1"
+                                :class="m.role === 'user' ? 'right-0.5 flex-row-reverse' : 'left-0.5 '">
+                                <div class=" flex items-center gap-2"
                                     :class="m.role === 'user' ? 'flex-row-reverse' : ''">
-                                    <span v-if="m.role === 'user'"
+                                    <!-- <span v-if="m.role === 'user'"
                                         class="border px-1.5 text-[10px] font-medium text-ui-neutral-400">{{ m.role
-                                        }}</span>
-                                    <agentMessageAvatar class=" border flex items-center w-[60px]"
-                                        v-if="m.role !== 'user'" />
-                                    <span>{{ m.time }}</span>
+                                        }}</span> -->
+                                    <!-- <agentMessageAvatar class="  border flex items-center w-[60px]"
+                                        v-if="m.role !== 'user'" /> -->
+                                    <span class="shrink-0">{{ m.time }}</span>
                                 </div>
                                 <span v-if="m.type !== 'text'" class="text-[10px] text-ui-neutral-400">{{ m.context
                                 }}</span>
                             </div>
 
-                            <div v-if="m.type === 'text'" class="  border border-l-2 mt-2">
-                                <CasualTextMessage :text="m.text" :streaming="m.streaming" />
+                            <div v-if="m.type === 'text'"
+                                :class="m.role === 'user' ? 'bg-chat-user px-3' : ''"
+                                class="  rounded-xl   mt-2">
+                                <CasualTextMessage :text="m.main || m.text" :streaming="m.streaming" />
+                                <div v-if="m.role !== 'user' && m.comment" class="mt-2 text-[11px] text-ui-neutral-300">
+                                    {{ m.comment }}
+                                </div>
+                                <div v-if="m.role !== 'user' && m.suggestion" class="mt-2 text-[11px] text-ui-neutral-400">
+                                    {{ m.suggestion }}
+                                </div>
                             </div>
 
                             <div v-else-if="m.type === 'analysis'" class="mt-3">
@@ -79,12 +87,13 @@
                                 <ExecutedTradesWithThoughts :trades="m.payload.trades" />
                             </div>
 
-                            <div v-if="m.suggestions && m.suggestions.length" class="mt-3">
+                            <div v-if="(m.options && m.options.length) || (m.suggestions && m.suggestions.length)" class="mt-3">
                                 <div class=" my-1 text-[10px]  tracking-[0.22em] text-ui-neutral-400">
                                     Ask Followup
                                 </div>
                                 <div class=" mb-2 mt-2 space-y-0.5 ">
-                                    <button v-for="s in m.suggestions" :key="s"
+                                    <button v-for="s in (m.options && m.options.length ? m.options : m.suggestions)" :key="s"
+                                        @click="$emit('suggestion-click', s)"
                                         class=" border border-theme-layout mr-1 mt-1 min-w-[20px] text-left border border-theme-lux bg-theme-tertiary hover:bg-theme-hover text-[11px] text-ui-neutral-300 px-3 py-1 rounded-md ">
                                         {{ s }}
                                     </button>
@@ -101,12 +110,28 @@
                                 <span v-if="m.risk" class="border px-1.5 text-[10px] font-medium text-green-500">risk {{
                                     m.risk }}</span>
                             </div>
-                            <div v-if="m.role === 'user' && m.type === 'text'"
-                                class="mt-2 flex items-center gap-2 justify-end opacity-0 group-hover:opacity-100 transition">
+                            <div v-if="m.type === 'text'"
+                                class="absolute right-0 top-full -mt-1.5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
                                 <button @click="copyMessage(m)"
-                                    class="text-[10px] px-2 py-1 border border-theme-layout rounded text-ui-neutral-300 hover:bg-theme-hover">Copy</button>
-                                <button @click="startEdit(m)"
-                                    class="text-[10px] px-2 py-1 border border-theme-layout rounded text-ui-neutral-300 hover:bg-theme-hover">Edit</button>
+                                    class="text-[10px] px-2 py-1 border border-theme-layout rounded-md text-ui-neutral-300 hover:bg-theme-hover"> 
+                                 
+    
+    <svg class="  text-theme-tertiary cursor-pointer  inline-flex  w-3 h-3 "  xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" >
+  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+</svg>
+
+</button>
+                                <button v-if="m.role === 'user'" @click="startEdit(m)"
+                                    class="text-[10px] px-2 py-1 border border-theme-layout rounded-md text-ui-neutral-300 hover:bg-theme-hover">
+                        
+
+<svg  class=" w-3 h-3 inline-flex "  xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" >
+  <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+</svg>
+
+
+</button>
+
                             </div>
                         </div>
                     </div>
@@ -540,6 +565,9 @@ export default {
             const handleUpdate = ({ id, text, streaming }) => {
                 const target = this.localMessages.find((m) => m.id === id)
                 if (target) {
+                    if (typeof target.main === 'string' || target.main === '') {
+                        target.main = text
+                    }
                     target.text = text
                     if (typeof streaming === 'boolean') {
                         target.streaming = streaming
@@ -573,7 +601,14 @@ export default {
     },
     methods: {
         copyMessage(message) {
-            const text = message?.text || ''
+            const main = message?.main || message?.text || ''
+            const comment = message?.comment || ''
+            const suggestion = message?.suggestion || ''
+            const options = Array.isArray(message?.options) ? message.options : []
+            const pieces = [main, comment, suggestion, options.length ? `Options: ${options.join(' | ')}` : '']
+                .map((s) => String(s || '').trim())
+                .filter(Boolean)
+            const text = pieces.join('\n')
             if (!text) return
             if (navigator?.clipboard?.writeText) {
                 navigator.clipboard.writeText(text)

@@ -36,6 +36,13 @@
 */
 
 :root {
+  /* Chat */
+  --color-chat-panel: #e7e6e3;
+  --color-chat-bubble-user: #f2f0ee;
+  --color-chat-bubble-agent: #ffffff;
+  --color-chat-text: #1f2937;
+  --color-chat-muted: #6b7280;
+  --color-chat-border: #e5e7eb;
   --color-bg-vs-code: #f9fafb;
   --color-bg-vs-code-tab: #f2f2f2;
   --ui-neutral-50: #fdfdfd; /* lightest */
@@ -90,6 +97,17 @@
 }
 
 :root.dark {
+  /* Chat */
+
+  /*
+    --color-chat-panel: #0f0f10;
+  */
+  --color-chat-panel: #222223;
+  --color-chat-bubble-user: #1c1c1f;
+  --color-chat-bubble-agent: #121214;
+  --color-chat-text: #e5e7eb;
+  --color-chat-muted: #9ca3af;
+  --color-chat-border: #2a2a2f;
   --color-bg-vs-code-tab: #1a1c21;
   --color-bg-vs-code: #1a1c21;
 
@@ -230,6 +248,28 @@
 }
 .bg-ui-neutral-950 {
   background-color: var(--ui-neutral-950);
+}
+
+/* =========================
+     Chat
+  ========================== */
+.bg-chat-panel {
+  background-color: var(--color-chat-panel);
+}
+.bg-chat-user {
+  background-color: var(--color-chat-bubble-user);
+}
+.bg-chat-agent {
+  background-color: var(--color-chat-bubble-agent);
+}
+.text-chat {
+  color: var(--color-chat-text);
+}
+.text-chat-muted {
+  color: var(--color-chat-muted);
+}
+.border-chat {
+  border-color: var(--color-chat-border);
 }
 
 /* =========================

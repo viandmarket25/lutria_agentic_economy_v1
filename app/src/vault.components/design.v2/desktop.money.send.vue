@@ -204,13 +204,7 @@ export default {
             // Here you would integrate with your blockchain transfer logic
             // For now, we'll log the transaction details
             console.log(`Sending ${this.depositAmount} USDC to ${this.recipientAddress}`)
-
-            // Call the transfer method with recipient address
-            await this.GLOBAL_PROGRAM_INSTANCE.useProgram.localAdapter.transfer(
-                this.vaultId,
-                Number(this.depositAmount),
-                this.recipientAddress
-            );
+            alert('Legacy transfer is disabled.')
         },
         // ========================
         handleKeypadInput(value) {

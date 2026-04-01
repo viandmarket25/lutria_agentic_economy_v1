@@ -4,7 +4,7 @@
             <div class=" justify-center items-center w-full max-w-full flex flex-col z-10">
                 <span class="  lg:gap-x-0 py-0 lg:flex-row flex-col  flex w-full lg:overflow-y-hidden lg:h-screen ">
                     <span
-                        class="  bg-background border-theme-layout   left-10 hidden lg:block px-1.5 h-full flex flex-col lg:w-[300px]  ">
+                        class="  bg-theme-tertiary border-theme-layout left-10 hidden lg:block px-1.5 h-full lg:self-stretch lg:w-[300px] min-h-0 grid grid-rows-[auto_1fr_auto] ">
                         <!-- <agentGrowthChart /> -->
                         <!-- border     bg-tokens  -->
                         <div class=" mt-2 flex flex-col text-ui-neutral-300  my-2  lg:p-0   w-full  ">
@@ -39,9 +39,45 @@
                                 <span class=" font-normal text-[11px] ">Agents</span>
                             </button> -->
                         </div>
-                        <AgentFileTree class="  min-h-[calc(100vh-16.3rem)] " :files="agentFileNodes"
-                            @toggle="handleAgentToggle" @select="handleConversationSelect"
-                            @create-conversation="handleCreateConversation" />
+                        <div class="min-h-0 overflow-y-auto">
+                            <AgentFileTree class=" flex-1" :files="agentFileNodes"
+                                :active-conversation-id="expandedConversationId"
+                                @toggle="handleAgentToggle" @select="handleConversationSelect"
+                                @create-conversation="handleCreateConversation"
+                                @child-action="handleConversationAction" />
+                        </div>
+                        <div class="px-1.5 mt-2 pt-2 border-theme-layout flex items-center justify-between">
+                            <div class="text-[10px] text-ui-neutral-400 font-mono">USER</div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger as-child>
+                                    <button
+                                        class="h-[26px] px-2 inline-flex items-center gap-1 rounded-md border border-theme-layout bg-theme-secondary text-ui-neutral-300 hover:bg-theme-hover cursor-pointer text-[10px]">
+                                        Profile
+                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.6"
+                                                stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end"
+                                    class="bg-theme-secondary w-[180px] py-2 lg:rounded-box">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Profile management
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Account settings
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Logout
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                           
                         <!-- <div class=" mt-2 flex flex-col text-ui-neutral-300  my-2  lg:p-0   w-full  ">
                             <agentCurveSnapshotDynamic />
                         </div> -->
@@ -57,6 +93,7 @@
                                 class="  lg:border-l overflow-hidden h-screen lg:p-0   w-full  lg:pr-1 lg:pl-0  pb-10 ">
                                 <agentCreateWorkfow v-if="expandedAgent"
                                     :messages="expandedConversationMessages"
+                                    :agent-id="expandedAgentId"
                                     @send="handleConversationSend"
                                     @edit="handleConversationEdit"
                                     @open-mobile-nav="isMobileNavOpen = true" />
@@ -104,8 +141,44 @@
                                 <span class=" font-normal text-[11px] ">New Conversation</span>
                             </button>
                         </div>
-                        <AgentFileTree class=" mt-4" :files="agentFileNodes" @toggle="handleAgentToggle"
-                            @select="handleConversationSelect" @create-conversation="handleCreateConversation" />
+                        <div class="min-h-0 overflow-y-auto">
+                            <AgentFileTree class=" mt-4 flex-1" :files="agentFileNodes"
+                                :active-conversation-id="expandedConversationId"
+                                @toggle="handleAgentToggle"
+                                @select="handleConversationSelect" @create-conversation="handleCreateConversation"
+                                @child-action="handleConversationAction" />
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-theme-layout flex items-center justify-between">
+                            <div class="text-[10px] text-ui-neutral-400 font-mono">USER</div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger as-child>
+                                    <button
+                                        class="h-[26px] px-2 inline-flex items-center gap-1 rounded-md border border-theme-layout bg-theme-secondary text-ui-neutral-300 hover:bg-theme-hover cursor-pointer text-[10px]">
+                                        Profile
+                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.6"
+                                                stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end"
+                                    class="bg-theme-secondary w-[180px] py-2 lg:rounded-box">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Profile management
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Account settings
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem class="text-[11px] text-ui-neutral-300">
+                                            Logout
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -127,6 +200,8 @@ import AgentFileTree from "../llm-components/AgentFileTree.vue";
 import ConversationList from "../llm-components/ConversationList.vue";
 import agentSidebarSelect from "./agent.sidebar.select.vue";
 import { ref } from "vue"
+import { Connection } from "@solana/web3.js";
+import agentic_vault_sdk from "@lutria/agentic-vault-sdk";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -174,7 +249,7 @@ import {
     DrawerTitle,
     DrawerTrigger
 } from "@/components/ui/drawer";
-
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 export default {
     name: "CreateVault",
     props: {
@@ -263,11 +338,19 @@ export default {
         DrawerFooter,
         DrawerHeader,
         DrawerTitle,
-        DrawerTrigger
+        DrawerTrigger,
+        DropdownMenu,
+        DropdownMenuContent,
+        DropdownMenuGroup,
+        DropdownMenuItem,
+        DropdownMenuSeparator,
+        DropdownMenuTrigger
     },
 
     mounted() {
         this.loadLocalAgents()
+        this.loadLocalConversations()
+        this.loadOnchainAgents()
         this.GlobalDropdownHandler(
             this.$refs.VCR,
             this.$refs.closeVCR,
@@ -319,6 +402,9 @@ export default {
             expandedConversationId: null,
             localAgents: [],
             localAgentKey: "lutria.agents.v1",
+            localAgentConversations: {},
+            localConversationsKey: "lutria.agent.conversations.v1",
+            onchainAgents: [],
 
             isSubmitting: false,
             showAdvanced: false,
@@ -370,9 +456,11 @@ export default {
     },
     computed: {
         normalizedVaultAgents() {
-            const baseAgents = this.vaults && this.vaults.length > 0
-                ? this.vaults
-                : (this.vaultStateStore?.vaults || [])
+            const baseAgents = this.onchainAgents && this.onchainAgents.length > 0
+                ? this.onchainAgents
+                : (this.vaults && this.vaults.length > 0
+                    ? this.vaults
+                    : (this.vaultStateStore?.vaults || []))
             return baseAgents.map((agent, index) => {
                 const agentId = agent.agentId || agent.id || `base-${index}`
                 return {
@@ -411,13 +499,9 @@ export default {
             return this.agentsList.find((agent) => (agent.agentId || agent.id) === this.expandedAgentId) || null
         },
         expandedConversation() {
-            if (!this.expandedAgent) return null
+            if (!this.expandedAgent || !this.expandedConversationId) return null
             const conversations = this.expandedAgent.conversations || []
-            if (this.expandedConversationId) {
-                const selected = conversations.find((c) => c.id === this.expandedConversationId)
-                if (selected) return selected
-            }
-            return conversations[0] || null
+            return conversations.find((c) => c.id === this.expandedConversationId) || null
         },
         expandedConversationMessages() {
             return this.expandedConversation?.messages || []
@@ -440,7 +524,74 @@ export default {
     },
 
     methods: {
+        async loadOnchainAgents() {
+            try {
+                const rpcUrl =
+                    import.meta.env.VITE_SOLANA_RPC ||
+                    "https://devnet.helius-rpc.com/?api-key=c4b926d8-f05d-4ef2-be1e-36d57a9f5639";
+                const connection = new Connection(rpcUrl, "confirmed");
+                const agents = await agentic_vault_sdk.accounts.agent.fetchAgents(connection);
+                this.onchainAgents = agents.map((item) => {
+                    const account = item.account || {};
+                    return {
+                        agentId: Number(account.agent_id),
+                        id: item.pubkey?.toString?.() || item.pubkey,
+                        name: account.agent_name || `Agent ${account.agent_id}`,
+                        account
+                    };
+                });
+            } catch (error) {
+                console.warn("Failed to load on-chain agents", error);
+                this.onchainAgents = [];
+            }
+        },
+        deleteConversation(child, parentId) {
+            const conversations = this.getStoredConversations(parentId)
+            const nextConversations = conversations.filter((c) => c.id !== child.id)
+            this.setStoredConversations(parentId, nextConversations)
+            if (this.expandedConversationId === child.id) {
+                this.expandedConversationId = nextConversations[0]?.id || null
+            }
+        },
+        duplicateConversation(child, parentId) {
+            const conversations = this.getStoredConversations(parentId)
+            const source = conversations.find((c) => c.id === child.id)
+            if (source) {
+                const copy = {
+                    ...source,
+                    id: `${parentId}-c-${Date.now()}`,
+                    title: `${source.title || 'Conversation'} (copy)`
+                }
+                this.setStoredConversations(parentId, [copy, ...conversations])
+            }
+        },
+        handleConversationAction({ action, child, parentId }) {
+            if (action === 'delete') return this.deleteConversation(child, parentId)
+            if (action === 'duplicate') return this.duplicateConversation(child, parentId)
+            if (action === 'rename') {
+                const name = window.prompt('Rename conversation:', child.name || child.title || '')
+                if (!name || !name.trim()) return
+                const conversations = this.getStoredConversations(parentId)
+                const convoIndex = conversations.findIndex((c) => c.id === child.id)
+                if (convoIndex >= 0) {
+                    const convo = { ...conversations[convoIndex], title: name.trim() }
+                    const nextConversations = [...conversations]
+                    nextConversations.splice(convoIndex, 1, convo)
+                    this.setStoredConversations(parentId, nextConversations)
+                }
+            }
+        },
         normalizeConversations(agent, agentId) {
+            const stored = this.localAgentConversations[agentId]
+            if (Array.isArray(stored) && stored.length) {
+                return stored.map((conv, index) => ({
+                    id: conv.id || `${agentId}-c-${index}`,
+                    title: conv.title || `Conversation ${index + 1}`,
+                    messages: Array.isArray(conv.messages) && conv.messages.length
+                        ? conv.messages
+                        : this.buildDefaultMessages(agent.name || "Agent")
+                }))
+            }
             if (Array.isArray(agent.conversations) && agent.conversations.length) {
                 return agent.conversations.map((conv, index) => ({
                     id: conv.id || `${agentId}-c-${index}`,
@@ -488,6 +639,79 @@ export default {
                 console.warn("Failed to persist local agents", error)
             }
         },
+        loadLocalConversations() {
+            try {
+                const stored = localStorage.getItem(this.localConversationsKey)
+                if (!stored) {
+                    this.localAgentConversations = {}
+                    return
+                }
+                const parsed = JSON.parse(stored)
+                this.localAgentConversations = parsed && typeof parsed === "object" ? parsed : {}
+            } catch (error) {
+                console.warn("Failed to load local conversations", error)
+                this.localAgentConversations = {}
+            }
+        },
+        persistLocalConversations() {
+            try {
+                localStorage.setItem(this.localConversationsKey, JSON.stringify(this.localAgentConversations))
+            } catch (error) {
+                console.warn("Failed to persist local conversations", error)
+            }
+        },
+        getStoredConversations(agentId) {
+            if (!agentId) return []
+            const stored = this.localAgentConversations[agentId]
+            if (Array.isArray(stored) && stored.length) return stored
+            const name = this.expandedAgent && (this.expandedAgent.name || "Agent")
+            return [
+                {
+                    id: `${agentId}-c-1`,
+                    title: "Conversation 1",
+                    messages: this.buildDefaultMessages(name || "Agent")
+                }
+            ]
+        },
+        setStoredConversations(agentId, conversations) {
+            if (!agentId) return
+            this.localAgentConversations = {
+                ...this.localAgentConversations,
+                [agentId]: conversations
+            }
+            this.persistLocalConversations()
+        },
+        normalizeAgentPayload(payload) {
+            if (!payload) {
+                return { main: 'No response from agent.', comment: '', suggestion: '', options: [] }
+            }
+            if (typeof payload === 'string') {
+                return { main: payload, comment: '', suggestion: '', options: [] }
+            }
+            const main = payload.main || payload.text || ''
+            const comment = payload.comment || ''
+            const suggestion = payload.suggestion || ''
+            const options = Array.isArray(payload.options) ? payload.options : []
+            if (main || comment || suggestion || options.length) {
+                return { main, comment, suggestion, options }
+            }
+            const legacy = []
+            if (Array.isArray(payload.comments) && payload.comments.length) {
+                legacy.push(payload.comments.join(' '))
+            }
+            if (payload.data && typeof payload.data === 'object') {
+                if (typeof payload.data.question === 'string') legacy.push(payload.data.question)
+                if (typeof payload.data.greeting === 'string') legacy.push(payload.data.greeting)
+            }
+            if (!legacy.length) {
+                try {
+                    return { main: JSON.stringify(payload), comment: '', suggestion: '', options: [] }
+                } catch (error) {
+                    return { main: 'Received response (unparseable).', comment: '', suggestion: '', options: [] }
+                }
+            }
+            return { main: legacy.join(' '), comment: '', suggestion: '', options: [] }
+        },
         buildDefaultMessages(name) {
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             return [
@@ -523,6 +747,7 @@ export default {
             }
             this.localAgents = [newAgent, ...this.localAgents]
             this.persistLocalAgents()
+            this.setStoredConversations(agentId, newAgent.conversations)
             this.expandedAgentId = agentId
             this.selectedAgent = newAgent
             this.selectedAgentId = agentId
@@ -530,20 +755,13 @@ export default {
         },
         handleAgentToggle({ node, isOpen }) {
             if (isOpen) {
-                this.expandedAgentId = node.id
-                const match = this.agentsList.find((agent) => (agent.agentId || agent.id) === node.id)
-                this.selectedAgent = match || null
+                this.selectedAgent = this.agentsList.find((agent) => (agent.agentId || agent.id) === node.id) || null
                 this.selectedAgentId = node.id
-                if (match?.conversations?.length) {
-                    this.expandedConversationId = match.conversations[0].id
-                } else {
-                    this.expandedConversationId = null
+            } else {
+                if (this.selectedAgentId === node.id) {
+                    this.selectedAgent = null
+                    this.selectedAgentId = null
                 }
-            } else if (this.expandedAgentId === node.id) {
-                this.expandedAgentId = null
-                this.expandedConversationId = null
-                this.selectedAgent = null
-                this.selectedAgentId = null
             }
         },
         handleConversationSelect({ child, parentId }) {
@@ -566,23 +784,9 @@ export default {
                 title,
                 messages: this.buildDefaultMessages((this.expandedAgent && this.expandedAgent.name) || "Agent")
             }
-            const localIndex = this.localAgents.findIndex((agent) => (agent.agentId || agent.id) === agentId)
-            if (localIndex >= 0) {
-                const updated = { ...this.localAgents[localIndex] }
-                const existing = Array.isArray(updated.conversations) ? updated.conversations : []
-                updated.conversations = [newConversation, ...existing]
-                const nextAgents = [...this.localAgents]
-                nextAgents.splice(localIndex, 1, updated)
-                this.localAgents = nextAgents
-                this.expandedConversationId = newConversation.id
-                return
-            }
-            if (this.expandedAgent) {
-                if (!this.expandedAgent.conversations) {
-                    this.expandedAgent.conversations = []
-                }
-                this.expandedAgent.conversations = [newConversation, ...this.expandedAgent.conversations]
-            }
+            const existing = this.getStoredConversations(agentId)
+            this.setStoredConversations(agentId, [newConversation, ...existing])
+            this.expandedAgentId = agentId
             this.expandedConversationId = newConversation.id
         },
         handleConversationSend({ text }) {
@@ -599,49 +803,198 @@ export default {
                 text: cleanText
             }
             const agentId = this.expandedAgentId
-            const localIndex = this.localAgents.findIndex((agent) => (agent.agentId || agent.id) === agentId)
-            if (localIndex >= 0) {
-                const updated = { ...this.localAgents[localIndex] }
-                const conversations = Array.isArray(updated.conversations) ? [...updated.conversations] : []
-                const convoIndex = conversations.findIndex((c) => c.id === this.expandedConversationId)
-                if (convoIndex >= 0) {
-                    const convo = { ...conversations[convoIndex] }
-                    const messages = Array.isArray(convo.messages) ? [...convo.messages] : []
-                    messages.push(newMessage)
-                    convo.messages = messages
-                    conversations.splice(convoIndex, 1, convo)
-                }
-                updated.conversations = conversations
-                const nextAgents = [...this.localAgents]
-                nextAgents.splice(localIndex, 1, updated)
-                this.localAgents = nextAgents
+            const conversations = this.getStoredConversations(agentId)
+            const convoIndex = conversations.findIndex((c) => c.id === this.expandedConversationId)
+            if (convoIndex < 0) return
+            const convo = { ...conversations[convoIndex] }
+            const messages = Array.isArray(convo.messages) ? [...convo.messages] : []
+            messages.push(newMessage)
+
+            const thinkingId = `t-${Date.now()}`
+            const thinking = {
+                id: thinkingId,
+                role: 'agent',
+                roleShort: 'A',
+                time,
+                context: 'thinking',
+                type: 'thinking',
+                text: 'Thinking...'
             }
+
+            let convoMessages = [...messages, thinking]
+            convo.messages = convoMessages
+            const nextConversations = [...conversations]
+            nextConversations.splice(convoIndex, 1, convo)
+            this.setStoredConversations(agentId, nextConversations)
+
+            if (!this.QSignal) {
+                convoMessages = convoMessages.filter((m) => m.id !== thinkingId)
+                convoMessages.push({
+                    id: `a-${Date.now()}`,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    context: 'error',
+                    type: 'text',
+                    text: 'QSignal not available. Please refresh and try again.'
+                })
+                convo.messages = convoMessages
+                nextConversations.splice(convoIndex, 1, convo)
+                this.setStoredConversations(agentId, nextConversations)
+                return
+            }
+
+            const numericAgentId = Number(agentId)
+            if (!Number.isFinite(numericAgentId) || numericAgentId <= 0) {
+                convoMessages = convoMessages.filter((m) => m.id !== thinkingId)
+                convoMessages.push({
+                    id: `a-${Date.now()}`,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    context: 'error',
+                    type: 'text',
+                    text: 'Missing agent id. Please select an on-chain agent and try again.'
+                })
+                convo.messages = convoMessages
+                nextConversations.splice(convoIndex, 1, convo)
+                this.setStoredConversations(agentId, nextConversations)
+                return
+            }
+
+            const requestId = `req-${Date.now()}`
+            const normalizePayload = (message) => {
+                let payload = message?.data ?? {}
+                if (typeof payload === 'string') {
+                    try {
+                        payload = JSON.parse(payload)
+                    } catch (error) {
+                        payload = {}
+                    }
+                }
+                return payload
+            }
+            const timeoutId = setTimeout(() => {
+                convoMessages = convoMessages.filter((m) => m.id !== thinkingId)
+                convoMessages.push({
+                    id: `a-${Date.now()}`,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    context: 'error',
+                    type: 'text',
+                    text: 'No response from server. Please try again.'
+                })
+                convo.messages = convoMessages
+                nextConversations.splice(convoIndex, 1, convo)
+                this.setStoredConversations(agentId, nextConversations)
+                if (unsubscribe) unsubscribe()
+            }, 20000)
+
+            const unsubscribe = this.QSignal.subscribe('agentic/ask', (message) => {
+                const payload = normalizePayload(message)
+                if (payload.requestId && payload.requestId !== requestId) return
+                clearTimeout(timeoutId)
+                if (unsubscribe) unsubscribe()
+
+                convoMessages = convoMessages.filter((m) => m.id !== thinkingId)
+                if (!payload.ok) {
+                    convoMessages.push({
+                        id: `a-${Date.now()}`,
+                        role: 'agent',
+                        roleShort: 'A',
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        context: 'error',
+                        type: 'text',
+                        text: payload.error || 'Agent error.'
+                    })
+                    convo.messages = convoMessages
+                    nextConversations.splice(convoIndex, 1, convo)
+                    this.setStoredConversations(agentId, nextConversations)
+                    return
+                }
+
+                const normalized = this.normalizeAgentPayload(payload.response)
+                const responseText = normalized.main || ''
+                const responseId = `a-${Date.now()}`
+                convoMessages.push({
+                    id: responseId,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    context: 'response',
+                    type: 'text',
+                    text: '',
+                    main: '',
+                    comment: normalized.comment,
+                    suggestion: normalized.suggestion,
+                    options: normalized.options,
+                    streaming: true
+                })
+                convo.messages = convoMessages
+                nextConversations.splice(convoIndex, 1, convo)
+                this.setStoredConversations(agentId, nextConversations)
+
+                const tokens = responseText.split(' ')
+                let index = 0
+                let currentText = ''
+                const streamTimer = setInterval(() => {
+                    if (index >= tokens.length) {
+                        clearInterval(streamTimer)
+                        convoMessages = convoMessages.map((m) =>
+                            m.id === responseId ? { ...m, text: currentText, main: currentText, streaming: false } : m
+                        )
+                        convo.messages = convoMessages
+                        nextConversations.splice(convoIndex, 1, convo)
+                        this.setStoredConversations(agentId, nextConversations)
+                        return
+                    }
+                    currentText += (index === 0 ? '' : ' ') + tokens[index]
+                    convoMessages = convoMessages.map((m) =>
+                        m.id === responseId ? { ...m, text: currentText, main: currentText, streaming: true } : m
+                    )
+                    convo.messages = convoMessages
+                    nextConversations.splice(convoIndex, 1, convo)
+                    this.setStoredConversations(agentId, nextConversations)
+                    index += 1
+                }, 80)
+            })
+
+            this.QSignal.publish({
+                topic: 'agentic/ask',
+                data: {
+                    agentId: numericAgentId,
+                    agent_id: numericAgentId,
+                    prompt: cleanText,
+                    text: cleanText,
+                    requestId,
+                    request_id: requestId,
+                    context: {
+                        agentId: numericAgentId,
+                        agent_id: numericAgentId
+                    }
+                }
+            })
         },
         handleConversationEdit({ id, text }) {
             const cleanText = (text || "").trim()
             if (!cleanText || !id || !this.expandedAgentId || !this.expandedConversationId) return
             const agentId = this.expandedAgentId
-            const localIndex = this.localAgents.findIndex((agent) => (agent.agentId || agent.id) === agentId)
-            if (localIndex >= 0) {
-                const updated = { ...this.localAgents[localIndex] }
-                const conversations = Array.isArray(updated.conversations) ? [...updated.conversations] : []
-                const convoIndex = conversations.findIndex((c) => c.id === this.expandedConversationId)
-                if (convoIndex >= 0) {
-                    const convo = { ...conversations[convoIndex] }
-                    const messages = Array.isArray(convo.messages) ? [...convo.messages] : []
-                    const msgIndex = messages.findIndex((m) => m.id === id)
-                    if (msgIndex >= 0) {
-                        const message = { ...messages[msgIndex] }
-                        message.text = cleanText
-                        message.edited = true
-                        messages.splice(msgIndex, 1, message)
-                        convo.messages = messages
-                        conversations.splice(convoIndex, 1, convo)
-                        updated.conversations = conversations
-                        const nextAgents = [...this.localAgents]
-                        nextAgents.splice(localIndex, 1, updated)
-                        this.localAgents = nextAgents
-                    }
+            const conversations = this.getStoredConversations(agentId)
+            const convoIndex = conversations.findIndex((c) => c.id === this.expandedConversationId)
+            if (convoIndex >= 0) {
+                const convo = { ...conversations[convoIndex] }
+                const messages = Array.isArray(convo.messages) ? [...convo.messages] : []
+                const msgIndex = messages.findIndex((m) => m.id === id)
+                if (msgIndex >= 0) {
+                    const message = { ...messages[msgIndex] }
+                    message.text = cleanText
+                    message.edited = true
+                    messages.splice(msgIndex, 1, message)
+                    convo.messages = messages
+                    const nextConversations = [...conversations]
+                    nextConversations.splice(convoIndex, 1, convo)
+                    this.setStoredConversations(agentId, nextConversations)
                 }
             }
         },

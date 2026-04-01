@@ -196,7 +196,7 @@
         </div>
         <!-- ========== FOOTER ========== v-if="activeTab !== 'create-agent'" bg-columns z-50  border-t  -->
         <footer v-if="activeTab !== 'chat'"
-          class=" hidden lg:block z-50 font-mono bottom-0 fixed w-[calc(100vw)]  px-1 px-0  lg:px-1">
+          class="  hidden lg:block z-50 font-mono -bottom-0.5 fixed w-[calc(100vw)]  px-1 px-0  lg:px-1">
           <div
             class=" px-1 lg:px-3 rounded bg-columns border py-1 pb-2 lg:pb-4 lg:py-2  border-gray-200 dark:border-neutral-700">
             <div class="  flex flex-wrap justify-between items-center gap-2">
@@ -241,10 +241,10 @@
                     X (Twitter)
                   </a>
                 </li> -->
-
-                <template v-if="!wallet">
+<!-- v-if="!wallet" -->
+              
                   <Setting />
-                </template>
+         
                 <li class="inline-block pe-2 text-xs">
                   <a class="text-[11px] text-gray-500 underline hover:text-gray-800 hover:decoration-2 focus:outline-hidden focus:decoration-2 dark:text-neutral-500 dark:hover:text-neutral-400"
                     href="#">

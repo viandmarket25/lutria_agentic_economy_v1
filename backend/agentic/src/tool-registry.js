@@ -22,6 +22,10 @@ export class ToolRegistry {
   async execute(name, args, context) {
     const tool = this.tools.get(name);
     if (!tool) throw new Error("Tool not found");
-    return await tool.handler(args, context);
+    const safeArgs = args && typeof args === "object" ? { ...args } : {};
+    if (context?.agent_id && safeArgs.agent_id == null && safeArgs.agentId == null) {
+      safeArgs.agent_id = context.agent_id;
+    }
+    return await tool.handler(safeArgs, context);
   }
 }

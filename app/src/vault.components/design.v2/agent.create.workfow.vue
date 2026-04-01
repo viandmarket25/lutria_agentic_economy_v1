@@ -1,6 +1,6 @@
 <template>
     <!-- h-[calc(100vh-9.3rem)] with header -->
-    <div class="  h-[calc(100vh-5.1rem)] w-full relative ">
+    <div class="   h-[calc(100vh-5.1rem)] w-full relative ">
 
 
         <div class="  h-full flex flex-col   ">
@@ -30,7 +30,7 @@
                                                 <div class="flex lg:flex lg:justify-between lg:items-center">
                                                     <div class="text-right flex items-center space-x-1 text-theme-primary">
                                                         <span class=" flex bg-columns mr-1 border rounded-md  px-1">
-                                                            <svg class=" relative -bottom-[0.8px] mr-1 w-4 h-4 text-purple-400 "
+                                                            <svg class=" relative -bottom-[0.8px] mr-1 w-4 h-4 text-theme-tertiary "
                                                                 width="40" height="40" viewBox="0 0 40 40" fill="none"
                                                                 xmlns="http://www.w3.org/2000/svg">
                                                                 <path fill-rule="evenodd" clip-rule="evenodd"
@@ -45,7 +45,7 @@
                                                                 {{ walletBalanceMajor }}
                                                                 <span
                                                                     class="opacity-60 ml-0.5 inline-flex font-medium text-theme-tertiary">
-                                                                    .{{ walletBalanceMinor }} <span class=" ml-0.5 text-green-500 ">USDc</span>
+                                                                    .{{ walletBalanceMinor }} 
                                                                 </span>
                                                             </span>
                                                             
@@ -101,7 +101,8 @@
                     <div class=" w-full lg:px-40 ">
                         <!-- <MarketChart />
                         <IntentBacktestTrades /> -->
-                        <ConversationList :messages="effectiveMessages" @message-edit="onMessageEdit" />
+                        <ConversationList :messages="effectiveMessages" @message-edit="onMessageEdit"
+                            @suggestion-click="onSuggestionClick" />
 
                         <!-- <ChainOfThought />
                         <LLMOutput /> -->
@@ -126,10 +127,10 @@
                 <div class="  z-40 px-3">
                     <!-- Input border-1.5  -->
                     <div
-                        class=" border pt-1 overflow-hidden rounded bg-columns  border-theme-layout flex flex-col border">
+                        class=" border pt-1 overflow-hidden rounded-[17px] bg-columns  border-theme-layout flex flex-col border">
                         <textarea v-if="!dropping" ref="chatTextarea" v-model="chatInput" rows="1"
                             @input="autoResizeInput" @keydown.enter.exact.prevent="sendMessage"
-                            resizeable="false" class=" border-theme-layout text-[12px] min-h-[72px] resize-none
+                            resizeable="false" class=" border-theme-layout text-[12px] min-h-[42px] resize-none
                         p-1.5 px-3 pt-2
                          pb-2 block w-full bg-transparent  text-foreground placeholder:text-muted-foreground-1
                                     focus-none outline-none transition-all
@@ -138,7 +139,7 @@
 
                         <!-- Toolbar -->
                         <div
-                            class="  pt-0.5 bg-theme-secondary border-t border-theme-layout mt-2 px-2 pb-2 rounded-b-lg bg-layer">
+                            class="  pt-0.5 bg-theme-secondary border-theme-layout mt-2 px-2 pb-2 rounded-b-lg bg-layer">
                             <div v-if="editingMessageId"
                                 class="mb-1 flex items-center justify-between text-[10px] text-ui-neutral-400">
                                 <span>Editing message</span>
@@ -201,7 +202,7 @@
                                         :class="!chatInput.trim()
                                             ? 'opacity-40 cursor-not-allowed border-theme-layout text-ui-neutral-500'
                                             : 'border-primary-line text-pink-500 hover:bg-primary-hover focus:z-10 focus:outline-hidden focus:bg-primary-focus'"
-                                        class="inline-flex shrink-0 justify-center items-center size-8 rounded-md bg-ui-neutral-900 border">
+                                        class=" mr-2 inline-flex shrink-0 justify-center items-center size-8 rounded-md bg-ui-neutral-900 border">
                                         <svg class="shrink-0 size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none"
                                             viewBox="0 0 24 24" stroke-width="3.5" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -287,6 +288,10 @@ export default {
         messages: {
             type: Array,
             default: null
+        },
+        agentId: {
+            type: [Number, String],
+            default: null
         }
     },
     components: {
@@ -355,47 +360,7 @@ export default {
                     venue: 'Jupiter',
                     risk: 'low'
                 },
-                {
-                    id: 'a3',
-                    role: 'agent',
-                    roleShort: 'A',
-                    time: '09:15',
-                    context: 'decision log',
-                    type: 'chain_of_thought',
-                    payload: {
-                        thoughtDuration: '12 seconds',
-                        steps: [
-                            {
-                                id: 1,
-                                phase: 'Spread monitor',
-                                time: '09:15:06',
-                                confidence: 81,
-                                market: 'SOL/USDC',
-                                venue: 'Jupiter',
-                                risk: 'low',
-                                segments: [
-                                    { type: 'text', value: 'Set guardrail at 0.40% spread. Will pause if exceeded.' }
-                                ]
-                            },
-                            {
-                                id: 2,
-                                phase: 'Route check',
-                                time: '09:15:12',
-                                confidence: 85,
-                                market: 'SOL/USDC',
-                                venue: 'Jupiter',
-                                risk: 'low',
-                                segments: [
-                                    { type: 'text', value: 'Confirmed two-hop route with stable depth.' }
-                                ]
-                            }
-                        ]
-                    },
-                    market: 'SOL/USDC',
-                    venue: 'Jupiter',
-                    risk: 'low'
-                },
-
+             
             ],
             config: {
                 symbol: "XAUUSD",
@@ -543,26 +508,36 @@ class TStrategy extends DefaultTStrategy {
         formatTime() {
             return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         },
-        formatAgenticResponse(payload) {
-            if (!payload) return 'No response from agent.'
-            if (typeof payload === 'string') return payload
-
-            const lines = []
+        normalizeAgentPayload(payload) {
+            if (!payload) {
+                return { main: 'No response from agent.', comment: '', suggestion: '', options: [] }
+            }
+            if (typeof payload === 'string') {
+                return { main: payload, comment: '', suggestion: '', options: [] }
+            }
+            const main = payload.main || payload.text || ''
+            const comment = payload.comment || ''
+            const suggestion = payload.suggestion || ''
+            const options = Array.isArray(payload.options) ? payload.options : []
+            if (main || comment || suggestion || options.length) {
+                return { main, comment, suggestion, options }
+            }
+            const legacy = []
             if (Array.isArray(payload.comments) && payload.comments.length) {
-                lines.push(payload.comments.join(' '))
+                legacy.push(payload.comments.join(' '))
             }
             if (payload.data && typeof payload.data === 'object') {
-                if (typeof payload.data.question === 'string') lines.push(payload.data.question)
-                if (typeof payload.data.greeting === 'string') lines.push(payload.data.greeting)
+                if (typeof payload.data.question === 'string') legacy.push(payload.data.question)
+                if (typeof payload.data.greeting === 'string') legacy.push(payload.data.greeting)
             }
-            if (!lines.length) {
+            if (!legacy.length) {
                 try {
-                    return JSON.stringify(payload)
+                    return { main: JSON.stringify(payload), comment: '', suggestion: '', options: [] }
                 } catch (error) {
-                    return 'Received response (unparseable).'
+                    return { main: 'Received response (unparseable).', comment: '', suggestion: '', options: [] }
                 }
             }
-            return lines.join(' ')
+            return { main: legacy.join(' '), comment: '', suggestion: '', options: [] }
         },
         sendMessage() {
             const text = this.chatInput.trim()
@@ -637,9 +612,36 @@ class TStrategy extends DefaultTStrategy {
             }
 
             const requestId = `req-${Date.now()}`
+            const normalizePayload = (message) => {
+                let payload = message?.data ?? {}
+                if (typeof payload === 'string') {
+                    try {
+                        payload = JSON.parse(payload)
+                    } catch (error) {
+                        payload = {}
+                    }
+                }
+                return payload
+            }
+            const timeoutId = setTimeout(() => {
+                this.conversationMessages = this.conversationMessages.filter(m => m.id !== thinkingId)
+                const errorMessage = {
+                    id: `a-${Date.now()}`,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: this.formatTime(),
+                    context: 'error',
+                    type: 'text',
+                    text: 'No response from server. Please try again.'
+                }
+                this.conversationMessages.push(errorMessage)
+                if (this.emitter) this.emitter.emit('chat:add', errorMessage)
+                if (unsubscribe) unsubscribe()
+            }, 20000)
             const unsubscribe = this.QSignal.subscribe('agentic/ask', (message) => {
-                const payload = message?.data || {}
+                const payload = normalizePayload(message)
                 if (payload.requestId && payload.requestId !== requestId) return
+                clearTimeout(timeoutId)
                 if (unsubscribe) unsubscribe()
 
                 this.conversationMessages = this.conversationMessages.filter(m => m.id !== thinkingId)
@@ -658,7 +660,8 @@ class TStrategy extends DefaultTStrategy {
                     return
                 }
 
-                const responseText = this.formatAgenticResponse(payload.response)
+                const normalized = this.normalizeAgentPayload(payload.response)
+                const responseText = normalized.main || ''
                 const responseId = `a-${Date.now()}`
                 const responseMessage = {
                     id: responseId,
@@ -668,6 +671,10 @@ class TStrategy extends DefaultTStrategy {
                     context: 'response',
                     type: 'text',
                     text: '',
+                    main: '',
+                    comment: normalized.comment,
+                    suggestion: normalized.suggestion,
+                    options: normalized.options,
                     streaming: true
                 }
                 this.conversationMessages.push(responseMessage)
@@ -681,24 +688,50 @@ class TStrategy extends DefaultTStrategy {
                     if (index >= tokens.length) {
                         clearInterval(streamTimer)
                         this.conversationMessages[responseIndex].streaming = false
+                        this.conversationMessages[responseIndex].main = currentText
                         this.conversationMessages = [...this.conversationMessages]
                         if (this.emitter) this.emitter.emit('chat:update', { id: responseId, text: currentText, streaming: false })
                         return
                     }
                     currentText += (index === 0 ? '' : ' ') + tokens[index]
                     this.conversationMessages[responseIndex].text = currentText
+                    this.conversationMessages[responseIndex].main = currentText
                     this.conversationMessages = [...this.conversationMessages]
                     if (this.emitter) this.emitter.emit('chat:update', { id: responseId, text: currentText, streaming: true })
                     index += 1
                 }, 80)
             })
 
+            const agentId = Number(this.agentId)
+            if (!Number.isFinite(agentId) || agentId <= 0) {
+                this.conversationMessages = this.conversationMessages.filter(m => m.id !== thinkingId)
+                const errorMessage = {
+                    id: `a-${Date.now()}`,
+                    role: 'agent',
+                    roleShort: 'A',
+                    time: this.formatTime(),
+                    context: 'error',
+                    type: 'text',
+                    text: 'Missing agent id. Please select an agent and try again.'
+                }
+                this.conversationMessages.push(errorMessage)
+                if (this.emitter) this.emitter.emit('chat:add', errorMessage)
+                return
+            }
+
             this.QSignal.publish({
                 topic: 'agentic/ask',
                 data: {
-                    agentId: 87,
+                    agentId,
+                    agent_id: agentId,
                     prompt: text,
-                    requestId
+                    text,
+                    requestId,
+                    request_id: requestId,
+                    context: {
+                        agentId,
+                        agent_id: agentId
+                    }
                 }
             })
         },
@@ -709,6 +742,15 @@ class TStrategy extends DefaultTStrategy {
                 const textarea = this.$el.querySelector('textarea')
                 if (textarea) textarea.focus()
                 this.autoResizeInput()
+            })
+        },
+        onSuggestionClick(text) {
+            const value = String(text || '').trim()
+            if (!value) return
+            this.chatInput = value
+            this.$nextTick(() => {
+                this.autoResizeInput()
+                this.sendMessage()
             })
         },
         onDragStart(event, node) {

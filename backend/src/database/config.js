@@ -6,7 +6,7 @@ const databaseConfig = {
     development: {
         username: process.env.DB_USER || 'postgres',
         password: process.env.DB_PASSWORD || 'aaa123',
-        database: process.env.DB_NAME || 'zagent_agentic_v1',
+        database: process.env.DB_NAME || 'lutria_agentic_economy_v1',
         host: process.env.DB_HOST || '127.0.0.1',
         port: process.env.DB_PORT || 5432,
         dialectModule: pg,
