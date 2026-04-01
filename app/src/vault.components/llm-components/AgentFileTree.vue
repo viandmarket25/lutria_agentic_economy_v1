@@ -9,10 +9,10 @@
             <div class="mt-2 space-y-1 text-[12px] text-ui-neutral-300 flex-1">
                 <template v-for="node in filesLocal" :key="node.id">
                     <button v-if="node.type === 'folder'" @click="toggle(node)"
-                        class="group w-full flex items-center gap-2 text-left hover:bg-theme-hover rounded px-1 py-0.5">
+                        class="group w-full flex items-center gap-2 text-left hover:bg-theme-hover rounded-md px-1.5 py-1 ">
                         <span class=" text-[14px] text-ui-neutral-400">
                             <svg v-if="isOpen(node.id)"
-                                class="relative -top-[1px] inline-flex w-5 h-5 transition-all duration-200"
+                                class="relative -top-[1px] inline-flex w-4 h-4 transition-all duration-200"
                                 :class="isOpen(node.id) ? 'rotate-0 opacity-100 text-ui-neutral-200' : ''"
                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor">
@@ -20,7 +20,7 @@
                                     d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776" />
                             </svg>
                             <svg v-else
-                                class="relative -top-[1px] inline-flex w-5 h-5 transition-all duration-200"
+                                class="relative -top-[1px] inline-flex w-4 h-4 transition-all duration-200"
                                 :class="!isOpen(node.id) ? 'opacity-60 text-ui-neutral-400' : ''"
                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor">
@@ -42,12 +42,14 @@
                         </span>
                     </button>
                     <transition name="filetree">
-                        <div v-if="node.type === 'folder' && isOpen(node.id)" class="ml-4 space-y-1">
+                        <div v-if="node.type === 'folder' && isOpen(node.id)" class="ml-0  space-y-1">
                             <div v-for="child in node.children" :key="child.id"
-                                :class="['group relative flex items-center gap-2 px-1 py-0.5 rounded hover:bg-theme-hover cursor-pointer', child.id === activeConversationId ? 'bg-theme-hover' : '']">
+                            class=" px-3 rounded-md py-1 "
+                                :class="['group relative flex items-center gap-2 px-1  rounded hover:bg-theme-hover cursor-pointer',
+                                    child.id === activeConversationId ? 'bg-theme-tertiary shadow-sm rounded-[6px]' : '']">
 
                                 <button @click="$emit('select', { child, parentId: node.id })"
-                                    :class="child.id === activeConversationId ? 'text-ui-neutral-100' : ''"
+                                    :class="child.id === activeConversationId ? 'text-theme-primary' : ''"
                                     class="ml-4 text-left flex-1 truncate">
                                     {{ child.name }}
                                 </button>

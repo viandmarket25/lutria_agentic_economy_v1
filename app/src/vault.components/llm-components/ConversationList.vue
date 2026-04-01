@@ -13,7 +13,7 @@
 
             <div ref="scrollEl" class=" py-6 mt-4 space-y-3">
                 <div v-for="m in localMessages" :key="m.id"
-                    :class="['group rounded bg-columns py-3 transition relative', m.role === 'user' ? 'ml-auto w-fit max-w-[520px]' : 'mr-auto max-w-[620px] w-full']">
+                    :class="['group rounded  py-3 transition relative', m.role === 'user' ? 'ml-auto w-fit max-w-[520px]' : 'mr-auto max-w-[620px] w-full']">
                     <div class="flex items-start gap-2" :class="m.role === 'user' ? 'flex-row-reverse text-right' : ''">
                         <!-- <span
                             class="inline-flex h-5 w-5 items-center justify-center border border-theme-lux bg-theme-tertiary text-[10px] font-medium text-ui-neutral-300"
@@ -111,7 +111,8 @@
                                     m.risk }}</span>
                             </div>
                             <div v-if="m.type === 'text'"
-                                class="absolute right-0 top-full -mt-1.5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
+                                :class="[m.role === 'user' ? 'right-0 opacity-0 group-hover:opacity-100' : 'left-0 opacity-100']"
+                                class="absolute top-full -mt-1.5 flex items-center gap-2 transition">
                                 <button @click="copyMessage(m)"
                                     class="text-[10px] px-2 py-1 border border-theme-layout rounded-md text-ui-neutral-300 hover:bg-theme-hover"> 
                                  

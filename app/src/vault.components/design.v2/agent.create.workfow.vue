@@ -1,7 +1,6 @@
 <template>
     <!-- h-[calc(100vh-9.3rem)] with header -->
-    <div class="   h-[calc(100vh-5.1rem)] w-full relative ">
-
+    <div class="    h-[calc(100vh-5.1rem)] w-full relative ">
 
         <div class="  h-full flex flex-col   ">
             <div class="   h-12  flex flex-col  ">
@@ -16,7 +15,6 @@
                         </svg>
                     </button>
 
-                    
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="text-right flex items-center space-x-1 text-theme-primary">
                             <div class=" h-[30px]   px-1 w-full    border-theme-layout transition-all duration-300 ">
@@ -28,7 +26,8 @@
                                             <div
                                                 class="relative -bottom-[1px] h-[22px] flex items-center mr-2 border-theme-layout px-0 sm:px-0 px-0 lg:px-0">
                                                 <div class="flex lg:flex lg:justify-between lg:items-center">
-                                                    <div class="text-right flex items-center space-x-1 text-theme-primary">
+                                                    <div
+                                                        class="text-right flex items-center space-x-1 text-theme-primary">
                                                         <span class=" flex bg-columns mr-1 border rounded-md  px-1">
                                                             <svg class=" relative -bottom-[0.8px] mr-1 w-4 h-4 text-theme-tertiary "
                                                                 width="40" height="40" viewBox="0 0 40 40" fill="none"
@@ -45,10 +44,10 @@
                                                                 {{ walletBalanceMajor }}
                                                                 <span
                                                                     class="opacity-60 ml-0.5 inline-flex font-medium text-theme-tertiary">
-                                                                    .{{ walletBalanceMinor }} 
+                                                                    .{{ walletBalanceMinor }}
                                                                 </span>
                                                             </span>
-                                                            
+
                                                         </span>
                                                     </div>
                                                 </div>
@@ -58,7 +57,7 @@
                                 </div>
                             </div>
                         </div>
-                       
+
                     </div>
                     <DropdownMenu>
                         <DropdownMenuTrigger as-child>
@@ -85,20 +84,37 @@
                     </DropdownMenu>
                 </div>
             </div>
-             <!-- <div 
+            <!-- <div 
                 class=" mt-2 px-2 fixed scrollbar-custom  overflow-y-scroll bg-tokens border rounded z-50  h-[720px] pb-4 overflow-hidden flex flex-col  ">
                 <agentDetailPane class=" " />
             </div>  -->
 
+            <!-- <div class="  z-10  py-6 px-3 border-t  flex-1 overflow-y-scroll flex flex-row  ">
+                <div class="   z-10 scrollbar-custom py-6 px-3  flex-1 overflow-y-scroll flex flex-row  ">
+                    <div class="   ">
+                        <div class="  w-full lg:px-40 ">
+                            <ConversationList :messages="effectiveMessages" @message-edit="onMessageEdit"
+                                @suggestion-click="onSuggestionClick" />
+                        </div>
+                    </div>
+                    <div class=" fixed right-10 top-20 z-50 h-[500px] lg:w-[400px] border bg-theme-tertiary rounded-2xl  ">
+                        <div
+                            class="  my-0 flex justify-end mx-auto w-full max-w-screen  lg:rounded md:rounded-none lg:border-0 ">
+                        </div>
+                        <div class="  w-full lg:px-40 ">
 
-            <div class="  z-10 scrollbar-custom py-6 px-3 border-t  flex-1 overflow-y-scroll flex flex-col  ">
+                        </div>
+                    </div>
+                </div>
+            </div> -->
 
+            <div 
+                class="  z-10 scrollbar-custom py-6 px-3 border-t  flex-1 overflow-y-scroll flex flex-col  ">
                 <div class="   ">
-
                     <div
                         class="  my-0 flex justify-end mx-auto w-full max-w-screen  lg:rounded md:rounded-none lg:border-0 ">
                     </div>
-                    <div class=" w-full lg:px-40 ">
+                    <div class="  w-full lg:px-40 ">
                         <!-- <MarketChart />
                         <IntentBacktestTrades /> -->
                         <ConversationList :messages="effectiveMessages" @message-edit="onMessageEdit"
@@ -106,40 +122,29 @@
 
                         <!-- <ChainOfThought />
                         <LLMOutput /> -->
-
                         <!-- <Analysis /> -->
-
                         <!-- <DecisionTreeLoop /> -->
-
                         <!-- <Research /> -->
                         <!-- <ResultFlow /> -->
                         <!-- <StreamViewer /> -->
-
                     </div>
-
-
-
                 </div>
-
             </div>
             <div class=" lg:px-40 min-h-[6rem] pb-4 flex flex-col justify-end  ">
-
                 <div class="  z-40 px-3">
                     <!-- Input border-1.5  -->
                     <div
-                        class=" border pt-1 overflow-hidden rounded-[17px] bg-columns  border-theme-layout flex flex-col border">
+                        class=" border pt-1 overflow-hidden rounded-[17px] bg-chat-input border-theme-layout flex flex-col border">
                         <textarea v-if="!dropping" ref="chatTextarea" v-model="chatInput" rows="1"
-                            @input="autoResizeInput" @keydown.enter.exact.prevent="sendMessage"
-                            resizeable="false" class=" border-theme-layout text-[12px] min-h-[42px] resize-none
+                            @input="autoResizeInput" @keydown.enter.exact.prevent="sendMessage" resizeable="false"
+                            class=" border-theme-layout text-[12px] min-h-[42px] resize-none
                         p-1.5 px-3 pt-2
                          pb-2 block w-full bg-transparent  text-foreground placeholder:text-muted-foreground-1
                                     focus-none outline-none transition-all
                                      disabled:opacity-50 disabled:pointer-events-none 
                                      " placeholder="Drop hi, ₿..."></textarea>
-
                         <!-- Toolbar -->
-                        <div
-                            class="  pt-0.5 bg-theme-secondary border-theme-layout mt-2 px-2 pb-2 rounded-b-lg bg-layer">
+                        <div class="  pt-0.5 bg-chat-input border-theme-layout mt-2 px-2 pb-2 rounded-b-lg bg-layer">
                             <div v-if="editingMessageId"
                                 class="mb-1 flex items-center justify-between text-[10px] text-ui-neutral-400">
                                 <span>Editing message</span>
@@ -174,17 +179,11 @@
                                         class=" h-[30px] rounded-md   border-theme-layout bg-theme-tertiary w-[70px]  px-2 py-2 text-[10.4px] font-medium  text-theme-secondary bg-columns  border-theme-lux hover:bg-theme-secondary  transition-colors">
                                         GPT4.5
                                     </button>
-
-
-
-
                                 </div>
                                 <!-- End Button Group -->
 
                                 <!-- Button Group -->
                                 <div class="flex items-center gap-x-1">
-
-
                                     <button variant="outline"
                                         class=" mr-1 h-[30px] border-theme-layout hover:shadow  text-theme-primary font-semibold px-1 py-1 text-[12px] font-medium rounded-lg transition-all duration-200">
                                         <!-- text-[#db2777] -->
@@ -220,15 +219,8 @@
                 </div>
             </div>
 
-
-
-
-
-
-
         </div>
     </div>
-
 
 </template>
 
@@ -360,7 +352,7 @@ export default {
                     venue: 'Jupiter',
                     risk: 'low'
                 },
-             
+
             ],
             config: {
                 symbol: "XAUUSD",
@@ -513,6 +505,15 @@ class TStrategy extends DefaultTStrategy {
                 return { main: 'No response from agent.', comment: '', suggestion: '', options: [] }
             }
             if (typeof payload === 'string') {
+                const trimmed = payload.trim()
+                if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(trimmed)
+                        return this.normalizeAgentPayload(parsed)
+                    } catch (error) {
+                        return { main: payload, comment: '', suggestion: '', options: [] }
+                    }
+                }
                 return { main: payload, comment: '', suggestion: '', options: [] }
             }
             const main = payload.main || payload.text || ''
@@ -521,6 +522,17 @@ class TStrategy extends DefaultTStrategy {
             const options = Array.isArray(payload.options) ? payload.options : []
             if (main || comment || suggestion || options.length) {
                 return { main, comment, suggestion, options }
+            }
+            if (payload.message || payload.type || payload.next_steps) {
+                const nextSteps = Array.isArray(payload.next_steps)
+                    ? payload.next_steps.map((item) => item.label || item.action || String(item)).filter(Boolean)
+                    : []
+                return {
+                    main: payload.message || '',
+                    comment: '',
+                    suggestion: '',
+                    options: nextSteps
+                }
             }
             const legacy = []
             if (Array.isArray(payload.comments) && payload.comments.length) {
@@ -547,7 +559,7 @@ class TStrategy extends DefaultTStrategy {
                     this.$emit('edit', { id: this.editingMessageId, text })
                     this.editingMessageId = null
                 } else {
-                this.$emit('send', { text })
+                    this.$emit('send', { text })
                 }
                 this.chatInput = ''
                 this.$nextTick(() => this.autoResizeInput())

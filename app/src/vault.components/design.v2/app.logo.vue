@@ -1,5 +1,5 @@
 <template>
-    <div class=" cursor-pointer  w-1/3 flex justify-center items-center  ">
+    <div class=" cursor-pointer w-[90px] lg:w-1/3 flex justify-center items-center  ">
         <div>
             <div class="  flex items-center space-x-2 text-[10px]">
                 <span class=" relative   h-[32px] inline-flex ">

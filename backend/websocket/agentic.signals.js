@@ -138,7 +138,9 @@ signals.use("agentic/ask", async (message) => {
       response: responsePayload,
       toolResults: toolResults || []
     });
-    console.log("agentic/ask response payload:", payload);
+    const safeStringify = (value) =>
+      JSON.stringify(value, (key, val) => (typeof val === "bigint" ? val.toString() : val), 2);
+    console.log("agentic/ask response payload:", safeStringify(payload));
     await signals.broadcast(message.topic, payload);
   } catch (error) {
     const payload = buildResponsePayload(message, {
@@ -146,7 +148,9 @@ signals.use("agentic/ask", async (message) => {
       requestId,
       error: error?.message || "Agentic runtime error"
     });
-    console.log("agentic/ask error payload:", payload);
+    const safeStringify = (value) =>
+      JSON.stringify(value, (key, val) => (typeof val === "bigint" ? val.toString() : val), 2);
+    console.log("agentic/ask error payload:", safeStringify(payload));
     await signals.broadcast(message.topic, payload);
   }
 });

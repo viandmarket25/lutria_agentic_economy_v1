@@ -121,8 +121,6 @@
             </div>
           </div>
 
-
-
           <!-- bg-svg-rep  animated-gradient-path -->
           <div v-if="!heroHidden && activeTab === 'fi-agents'"
             :class="[PATTERNS.P4, agentsLoaded == 0 ? 'h-[490px] lg:h-[590px]' : '']"
@@ -165,9 +163,9 @@
             </div>
           </div>
 
-          <!-- border -->
+          <!-- border  p-0 mt-0.5  -top-0.5  -->
           <div v-if="activeTab === 'build-intent'"
-            class=" border overflow-hidden rounded-tl-md rounded-tr-md  rounded bg-columns  w-full lg:p-0   p-0 mt-0.5 relative -top-0.5 ">
+            class=" border relative overflow-hidden rounded-tl-md rounded-tr-md  rounded bg-columns  w-full lg:p-0  ">
             <agentBuildInline />
           </div>
 
@@ -176,17 +174,11 @@
             <agentCreateInline />
           </div>
 
-
-
-
-
           <!-- !heroHidden &&  {{ vaults ? vaults[0] : null }} -->
           <div v-if="vaults && activeTab === 'fi-agents'" :class="PATTERNS.P4"
             class=" border rounded bg-columns  w-full lg:p-0  lg:h-[540px] p-0 mt-0.5 relative -top-0.5 ">
             <agentsPublic v-if="vaults" :vaults="vaults" />
           </div>
-
-
 
           <div v-if="false && heroHidden && activeTab === 'fi-agents'" :class="PATTERNS.P4"
             class=" border rounded bg-columns  w-full lg:p-0 h-[calc(100vh-8.3rem)] lg:h-[calc(100vh-7.3rem)] p-0 mt-0.5 relative -top-0.5 ">
@@ -196,7 +188,7 @@
         </div>
         <!-- ========== FOOTER ========== v-if="activeTab !== 'create-agent'" bg-columns z-50  border-t  -->
         <footer v-if="activeTab !== 'chat'"
-          class="  hidden lg:block z-50 font-mono -bottom-0.5 fixed w-[calc(100vw)]  px-1 px-0  lg:px-1">
+          class="   lg:block z-50 font-mono -bottom-0.5 lg:-bottom-1.5 fixed w-[calc(100vw)]  px-1 px-0  lg:px-1">
           <div
             class=" px-1 lg:px-3 rounded bg-columns border py-1 pb-2 lg:pb-4 lg:py-2  border-gray-200 dark:border-neutral-700">
             <div class="  flex flex-wrap justify-between items-center gap-2">

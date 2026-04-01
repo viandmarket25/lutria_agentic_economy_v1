@@ -37,6 +37,10 @@
 
 :root {
   /* Chat */
+
+  --color-chat-input: #fcfcfc;
+  --color-chat-sidebar: #faf9f6;
+  --color-chat-sidebar: #faf9f6;
   --color-chat-panel: #e7e6e3;
   --color-chat-bubble-user: #f2f0ee;
   --color-chat-bubble-agent: #ffffff;
@@ -101,7 +105,12 @@
 
   /*
     --color-chat-panel: #0f0f10;
+    212121
+      --color-chat-window: #121212;
   */
+  --color-chat-input: #181717;
+  --color-chat-window: #212121;
+  --color-chat-sidebar: #161515;
   --color-chat-panel: #222223;
   --color-chat-bubble-user: #1c1c1f;
   --color-chat-bubble-agent: #121214;
@@ -205,6 +214,20 @@
 
 
 ****/
+
+.bg-chat-input {
+  background-color: var(--color-chat-input);
+}
+
+
+.bg-chat-window {
+  background-color: var(--color-chat-window);
+}
+
+.bg-chat-sidebar {
+  background-color: var(--color-chat-sidebar);
+}
+
 .bg-vs-code {
   background-color: var(--color-bg-vs-code);
 }
